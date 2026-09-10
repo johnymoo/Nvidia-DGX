@@ -1,0 +1,8 @@
+               total        used        free      shared  buff/cache   available
+Mem:             119         116           1           2           5           3
+Swap:              0           0           0
+---
+glm53-exl3-head	Up 30 minutes
+qwen36-8004-proxy	Up 7 days (healthy)
+tradingagents-ashare	Up 7 days (healthy)
+mem_available_mb=3644

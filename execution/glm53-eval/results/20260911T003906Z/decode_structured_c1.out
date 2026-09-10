@@ -1,0 +1,36 @@
+[bench] warmup (32 tokens)
+{"tok_s": 64.9935, "ttft_s": 0.276, "completion_tokens": 32}
+[bench] run 1/5 phase=structured
+{"tok_s": 64.1498, "ttft_s": 0.3529, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.9407, "accepted_per_step": 6.585, "pos": [1.0, 1.0, 1.0, 0.9434, 0.9057, 0.8679, 0.8679]}
+[bench] run 2/5 phase=structured
+{"tok_s": 65.4842, "ttft_s": 0.3327, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.9588, "accepted_per_step": 6.712, "pos": [1.0, 1.0, 1.0, 0.9808, 0.9808, 0.8846, 0.8654]}
+[bench] run 3/5 phase=structured
+{"tok_s": 53.2187, "ttft_s": 0.3399, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.938, "accepted_per_step": 6.566, "pos": [1.0, 1.0, 1.0, 0.9434, 0.9434, 0.8491, 0.8302]}
+[bench] run 4/5 phase=structured
+{"tok_s": 66.7291, "ttft_s": 0.3407, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.9804, "accepted_per_step": 6.863, "pos": [1.0, 1.0, 1.0, 1.0, 1.0, 0.9412, 0.9216]}
+[bench] run 5/5 phase=structured
+{"tok_s": 57.0018, "ttft_s": 0.3398, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.938, "accepted_per_step": 6.566, "pos": [1.0, 1.0, 1.0, 0.9434, 0.9434, 0.8491, 0.8302]}
+{
+"phase": "structured",
+"health_code": 200,
+"health_body": "",
+"ts": 1789058892.09686,
+"prompt": "structured-count-1-200",
+"thinking": false,
+"temperature": 0,
+"warmup": {
+"tok_s": 64.9935,
+"ttft_s": 0.2760,
+"completion_tokens": 32
+},
+"tok_s_median": 64.1498,
+"tok_s_min": 53.2187,
+"tok_s_max": 66.7291,
+"ttft_median_s": 0.3399,
+"completion_tokens_median": 400.0,
+"accept_ratio_median": 0.9407,
+"accepted_per_step_median": 6.585,
+"any_nan": false,
+"health_code_after": 200
+}
+wrote /home/chriswang/glm53-eval/results/20260911T003906Z/decode-structured.json

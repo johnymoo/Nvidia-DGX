@@ -1,0 +1,66 @@
+{
+  "ts": "20260911T003906Z",
+  "boot_secs": "boot_secs=544",
+  "kv_pool_lines": [
+    "(APIServer pid=1) INFO 09-10 16:47:44 [loggers.py:310] Engine 000: Avg prompt throughput: 21.6 tokens/s, Avg generation throughput: 0.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: …[truncated for commit; full text on head]",
+    "(APIServer pid=1) INFO 09-10 16:47:54 [loggers.py:310] Engine 000: Avg prompt throughput: 31.6 tokens/s, Avg generation throughput: 19.8 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage:…[truncated for commit; full text on head]",
+    "(APIServer pid=1) INFO 09-10 16:48:04 [loggers.py:310] Engine 000: Avg prompt throughput: 15.6 tokens/s, Avg generation throughput: 5.1 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: …[truncated for commit; full text on head]"
+  ],
+  "decode_structured_c1": {
+    "tok_s_median": 64.1498,
+    "accept_per_step_median": 6.585,
+    "accept_ratio_median": 0.9407,
+    "coherent": null
+  },
+  "decode_prose_c1": {
+    "tok_s_median": 24.3841,
+    "accept_per_step_median": 2.244,
+    "accept_ratio_median": 0.3206,
+    "coherent": true
+  },
+  "conc_structured_c2": {
+    "median_aggregate_tok_s": 104.08,
+    "median_stream_tok_s": 55.89
+  },
+  "conc_structured_c4": {
+    "median_aggregate_tok_s": 165.72,
+    "median_stream_tok_s": 43.97
+  },
+  "conc_prose_c2": {
+    "median_aggregate_tok_s": 26.93,
+    "median_stream_tok_s": 26.35
+  },
+  "prefill_ladder": {
+    "8k": 1522.8,
+    "16k": 1316.7,
+    "32k": 1614.4,
+    "64k": 1398.3,
+    "128k": 1335.9,
+    "256k": 1300.8
+  },
+  "prefill_aborted": false,
+  "prefill_mem_min_mb": 3040,
+  "vision_off_quality": {
+    "passed": 6,
+    "total": 6
+  },
+  "menu_off": {
+    "score": 32,
+    "total": 47,
+    "elapsed_s": 16.3131,
+    "fallback_score": null,
+    "fallback_error": null
+  },
+  "menu_on": {
+    "score": 38,
+    "total": 47,
+    "elapsed_s": 15.3538,
+    "error": null
+  },
+  "vision_perf_aggregate": {
+    "off_c1": 27.1597,
+    "off_c2": 24.3605,
+    "on_c1": 23.2259,
+    "on_c2": 22.5359
+  }
+}

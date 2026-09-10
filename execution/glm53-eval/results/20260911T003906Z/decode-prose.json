@@ -1,0 +1,239 @@
+{
+  "phase": "prose",
+  "health_code": 200,
+  "health_body": "",
+  "runs": [
+    {
+      "http": 200,
+      "ttft_s": 0.2572,
+      "wall_s": 16.6203,
+      "decode_s": 16.3631,
+      "tok_s": 24.3841,
+      "delivered_tok_s": 24.0669,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text_len": 1509,
+      "usage": {
+        "prompt_tokens": 33,
+        "total_tokens": 433,
+        "completion_tokens": 400
+      },
+      "spec": {
+        "drafts": 126,
+        "draft_tokens": 882,
+        "accepted": 273,
+        "accept_ratio": 0.3095,
+        "accepted_per_step": 2.167,
+        "pos": [
+          0.7302,
+          0.4603,
+          0.3492,
+          0.2698,
+          0.1667,
+          0.1111,
+          0.0794
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.3872,
+      "wall_s": 17.2699,
+      "decode_s": 16.8827,
+      "tok_s": 23.6336,
+      "delivered_tok_s": 23.1617,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text_len": 1622,
+      "usage": {
+        "prompt_tokens": 33,
+        "total_tokens": 433,
+        "completion_tokens": 400
+      },
+      "spec": {
+        "drafts": 132,
+        "draft_tokens": 924,
+        "accepted": 269,
+        "accept_ratio": 0.2911,
+        "accepted_per_step": 2.038,
+        "pos": [
+          0.7121,
+          0.4848,
+          0.3182,
+          0.2273,
+          0.1288,
+          0.1061,
+          0.0606
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.2373,
+      "wall_s": 14.94,
+      "decode_s": 14.7027,
+      "tok_s": 27.1379,
+      "delivered_tok_s": 26.7738,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text_len": 1696,
+      "usage": {
+        "prompt_tokens": 33,
+        "total_tokens": 433,
+        "completion_tokens": 400
+      },
+      "spec": {
+        "drafts": 121,
+        "draft_tokens": 847,
+        "accepted": 279,
+        "accept_ratio": 0.3294,
+        "accepted_per_step": 2.306,
+        "pos": [
+          0.8017,
+          0.5289,
+          0.405,
+          0.2479,
+          0.1488,
+          0.0992,
+          0.0744
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.3452,
+      "wall_s": 17.2709,
+      "decode_s": 16.9257,
+      "tok_s": 23.5737,
+      "delivered_tok_s": 23.1604,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text_len": 1603,
+      "usage": {
+        "prompt_tokens": 33,
+        "total_tokens": 433,
+        "completion_tokens": 400
+      },
+      "spec": {
+        "drafts": 123,
+        "draft_tokens": 861,
+        "accepted": 276,
+        "accept_ratio": 0.3206,
+        "accepted_per_step": 2.244,
+        "pos": [
+          0.7236,
+          0.5528,
+          0.3821,
+          0.2602,
+          0.1789,
+          0.0894,
+          0.0569
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.3452,
+      "wall_s": 13.8874,
+      "decode_s": 13.5422,
+      "tok_s": 29.4634,
+      "delivered_tok_s": 28.803,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and del…[truncated for commit; full text on head]",
+      "text_len": 1626,
+      "usage": {
+        "prompt_tokens": 33,
+        "total_tokens": 433,
+        "completion_tokens": 400
+      },
+      "spec": {
+        "drafts": 111,
+        "draft_tokens": 777,
+        "accepted": 291,
+        "accept_ratio": 0.3745,
+        "accepted_per_step": 2.622,
+        "pos": [
+          0.8018,
+          0.5856,
+          0.4054,
+          0.3063,
+          0.2162,
+          0.1802,
+          0.1261
+        ]
+      }
+    }
+  ],
+  "ts": 1789058928.0984,
+  "prompt": "hashmap-prose",
+  "thinking": false,
+  "temperature": 0,
+  "tok_s_median": 24.3841,
+  "tok_s_min": 23.5737,
+  "tok_s_max": 29.4634,
+  "ttft_median_s": 0.3452,
+  "completion_tokens_median": 400.0,
+  "accept_ratio_median": 0.3206,
+  "accepted_per_step_median": 2.244,
+  "any_nan": false,
+  "coherence": {
+    "paris": {
+      "ok": true,
+      "text": "Paris",
+      "http": 200
+    },
+    "cmp": {
+      "ok": true,
+      "text": "Yes. 9.9 is greater than 9.11 because 9.90 exceeds 9.11 when compared at the same decimal precision.",
+      "http": 200
+    },
+    "sky": {
+      "ok": true,
+      "text": "The sky-blue color of the morning sky stretched endlessly above the quiet hills.",
+      "http": 200
+    },
+    "nan": false
+  },
+  "coherent": true,
+  "health_code_after": 200,
+  "short_after": {
+    "http": 200,
+    "ttft_s": 0.3601,
+    "wall_s": 0.5961,
+    "decode_s": 0.2359,
+    "tok_s": 29.6691,
+    "delivered_tok_s": 13.421,
+    "completion_tokens": 8,
+    "prompt_tokens": 33,
+    "finish_reason": "length",
+    "nan": false,
+    "text_head": "# How a Hash Map Works: A",
+    "text": "# How a Hash Map Works: A",
+    "text_len": 25,
+    "usage": {
+      "prompt_tokens": 33,
+      "total_tokens": 41,
+      "completion_tokens": 8
+    }
+  }
+}

@@ -1,0 +1,40 @@
+#56 3.478 WARNING 09-10 15:54:18 [interface.py:368] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+#56 4.627 exl3 registry OK
+#56 4.634 exl3 TP shard rules OK (gate/up col, down row)
+#56 4.635 exllamav3_ext.exl3_moe present
+#56 4.790 exllamav3_ext arch OK /usr/local/lib/python3.12/dist-packages/exllamav3_ext.cpython-312-aarch64-linux-gnu.so arches=['activation.sm_121a.cubin', 'add.sm_121a.cubin', 'all_reduce.sm_121a.cubin', 'all_reduce_cpu.sm_121a.cubin', 'attention.sm_121a.cubin', 'barrier.sm_121a.cubin', 'broadcast.sm_121a.cubin', 'cache.sm_121a.cubin', 'context.sm_121a.cubin', 'coop_autotune.sm_121a.cubin', 'exl3_comp_unit_1.sm_121a.cubin', 'exl3_comp_unit_2.sm_121a.cubin', 'exl3_comp_unit_3.sm_121a.cubin', 'exl3_comp_unit_4.sm_121a.cubin', 'exl3_comp_unit_5.sm_121a.cubin', 'exl3_comp_unit_6.sm_121a.cubin', 'exl3_comp_unit_7.sm_121a.cubin', 'exl3_comp_unit_8.sm_121a.cubin', 'exl3_devctx.sm_121a.cubin', 'exl3_fat_gemm.sm_121a.cubin', 'exl3_fat_moe.sm_121a.cubin', 'exl3_gemm.sm_121a.cubin', 'exl3_gemv.sm_121a.cubin', 'exl3_kernel_map.sm_121a.cubin', 'exl3_moe.sm_121a.cubin', 'exl3_moe_inst_0.sm_121a.cubin', 'exl3_moe_inst_0_128.sm_121a.cubin', 'exl3_moe_inst_0_256.sm_121a.cubin', 'exl3_moe_inst_1.sm_121a.cubin', 'exl3_moe_inst_2.sm_121a.cubin', 'exl3_moe_inst_3.sm_121a.cubin', 'exl3_moe_inst_4.sm_121a.cubin', 'exl3_moe_inst_5.sm_121a.cubin', 'exl3_moe_inst_6.sm_121a.cubin', 'exl3_moe_inst_7.sm_121a.cubin', 'exl3_moe_inst_8.sm_121a.cubin', 'gather.sm_121a.cubin', 'gdn.sm_121a.cubin', 'graph.sm_121a.cubin', 'gumbel.sm_121a.cubin', 'hadamard.sm_121a.cubin', 'hgemm.sm_121a.cubin', 'histogram.sm_121a.cubin', 'norm.sm_121a.cubin', 'pack.sm_121a.cubin', 'q_cache.sm_121a.cubin', 'quantize.sm_121a.cubin', 'reconstruct.sm_121a.cubin', 'rep_pen.sm_121a.cubin', 'rope.sm_121a.cubin', 'routing.sm_121a.cubin', 'sampling_basic.sm_121a.cubin', 'sampling_extra.sm_121a.cubin', 'softcap.sm_121a.cubin', 'stloader_cu.sm_121a.cubin', 'util.sm_121a.cubin']
+#56 4.790 exl3 E2 diag schema + tier resolution OK
+#56 4.814 dflash2 overlay OK
+#56 4.814 EXL3_SELFCHECK_GPU=0 — skipped GPU GEMM
+#56 4.814 glm53 EXL3 overlay verify OK
+#56 5.661 test_suppress_stops: ok
+#56 5.698 scheduler.py: # [glm53-decode-floor] already present — skipping
+#56 5.721 scheduler.py: # [glm53-decode-floor] already present — skipping
+#56 5.724 scheduler decode-floor patch OK
+#56 5.761 kv_cache_coordinator.py: # [glm53-hybrid-apc] already present — skipping
+#56 5.783 kv_cache_coordinator.py: # [glm53-hybrid-apc] already present — skipping
+#56 5.786 hybrid prefix-hit patch OK
+#56 5.977 xgrammar speculative patches OK
+#56 6.072 kpool tail slot-map patch OK
+#56 6.178 numeric spinwait patch OK (9 tests)
+#56 6.582 indexer workspace right-sizing OK (21 tests)
+#56 11.27 ablit: skipped layers.1.self_attn.o_proj: out_features=2048 != direction dim 4096
+#56 16.00 recipe integrity OK (46 entries, anchors 0-14, edits 15-45)
+#56 16.00 direction files OK (fp32 [4096], unit-norm, sources match)
+#56 16.00 layer parsing OK
+#56 16.00 orthogonalization math OK (fp32: alpha relation exact, orth preserved)
+#56 16.00 bf16 roundtrip OK (post-edit matches (1-alpha)*pre, max err 3.30e-02)
+#56 16.00 TP shard equivalence OK (row-space edit, max err 0.00e+00)
+#56 16.00 module walk OK (target 15-44, MTP 45, skips, empty-match)
+#56 16.00 maybe_apply gating OK (off=no-op, on=edits, empty=loud)
+#56 16.00 transplant CUDA device-mismatch skip (no GPU)
+#56 16.00 transplant OK (byte-copy, TP shard slice, deltas, auto fallback)
+#56 16.00 glm53 ablit overlay verify OK
+#56 DONE 16.6s
+
+#57 exporting to image
+#57 exporting layers
+#57 exporting layers 0.7s done
+#57 writing image sha256:2536fa9b0b1d5e6132b6d55b9d26f84cb86197cf47b40e3120222ed1bd55a7d4 done
+#57 naming to docker.io/library/glm53-flash-sm121:local done
+#57 DONE 0.7s

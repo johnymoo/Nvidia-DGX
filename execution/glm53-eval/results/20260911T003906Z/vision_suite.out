@@ -1,0 +1,15 @@
+quality mode=off service=glm
+menu mode=off service=glm
+performance mode=off service=glm c=1 repeat=1/3
+performance mode=off service=glm c=1 repeat=2/3
+performance mode=off service=glm c=1 repeat=3/3
+performance mode=off service=glm c=2 repeat=1/2
+performance mode=off service=glm c=2 repeat=2/2
+quality mode=on service=glm
+menu mode=on service=glm
+performance mode=on service=glm c=1 repeat=1/3
+performance mode=on service=glm c=1 repeat=2/3
+performance mode=on service=glm c=1 repeat=3/3
+performance mode=on service=glm c=2 repeat=1/2
+performance mode=on service=glm c=2 repeat=2/2
+{"status": "passed", "output": "/home/chriswang/glm53-eval/results/20260911T003906Z/vision.json"}

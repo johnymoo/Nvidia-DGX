@@ -1,0 +1,24 @@
+glm53-exl3-head	Up 30 minutes
+gb10-deepseek-v4-vllm-dspark-1	Exited (0) 7 days ago
+qwen36-8004-proxy	Up 7 days (healthy)
+gb10-unsloth-ab-server-dspark-1	Exited (0) 4 weeks ago
+gb10-unsloth-ab-server-target-1	Exited (0) 4 weeks ago
+gb10-unsloth-ab-rpc-1	Exited (137) 4 weeks ago
+vllm-qwen36-nvfp4-nightly-aarch64	Exited (0) 4 weeks ago
+pdf2md-api	Exited (0) 4 weeks ago
+tradingagents-ashare	Up 7 days (healthy)
+nemotron-asr-nemo	Exited (0) 2 months ago
+nemotron-3-nano-nvfp4	Exited (2) 8 weeks ago
+vllm-qwen36-fp8-optimized	Exited (0) 2 months ago
+unsloth-jupyter	Exited (0) 3 months ago
+wan-video	Exited (137) 3 months ago
+qwen35-9b	Exited (137) 6 months ago
+cogvideox	Exited (137) 3 months ago
+rife-interp	Exited (137) 3 months ago
+qwen-benchmark	Exited (137) 3 months ago
+vllm-qwen-benchmark	Exited (1) 6 months ago
+comfyui	Exited (137) 3 months ago
+chrome-vnc	Exited (255) 8 weeks ago
+frosty_williamson	Exited (0) 7 months ago
+sglang_server	Exited (1) 7 months ago
+glm-asr-api	Exited (0) 7 months ago

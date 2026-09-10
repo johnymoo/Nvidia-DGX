@@ -1,0 +1,97 @@
+{
+  "prompt": "structured",
+  "concurrency": 2,
+  "runs": [
+    {
+      "run": 1,
+      "wall_s": 14.908,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 53.66,
+      "median_ttft_s": 4.333,
+      "median_tok_s": 56.36,
+      "streams": [
+        {
+          "ttft_s": 8.363,
+          "wall_s": 14.907,
+          "completion_tokens": 400,
+          "tok_s": 60.97,
+          "finish_reason": "length",
+          "text_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 3",
+          "error": null
+        },
+        {
+          "ttft_s": 0.304,
+          "wall_s": 8.013,
+          "completion_tokens": 400,
+          "tok_s": 51.76,
+          "finish_reason": "length",
+          "text_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 3",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "wall_s": 7.624,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 104.93,
+      "median_ttft_s": 0.344,
+      "median_tok_s": 55.89,
+      "streams": [
+        {
+          "ttft_s": 0.345,
+          "wall_s": 7.349,
+          "completion_tokens": 400,
+          "tok_s": 56.97,
+          "finish_reason": "length",
+          "text_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 3",
+          "error": null
+        },
+        {
+          "ttft_s": 0.344,
+          "wall_s": 7.623,
+          "completion_tokens": 400,
+          "tok_s": 54.82,
+          "finish_reason": "length",
+          "text_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 3",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "wall_s": 7.686,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 104.08,
+      "median_ttft_s": 0.343,
+      "median_tok_s": 54.97,
+      "streams": [
+        {
+          "ttft_s": 0.343,
+          "wall_s": 7.685,
+          "completion_tokens": 400,
+          "tok_s": 54.35,
+          "finish_reason": "length",
+          "text_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 3",
+          "error": null
+        },
+        {
+          "ttft_s": 0.343,
+          "wall_s": 7.52,
+          "completion_tokens": 400,
+          "tok_s": 55.59,
+          "finish_reason": "length",
+          "text_head": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 3",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "median_aggregate_tok_s": 104.08,
+    "median_stream_tok_s": 55.89
+  }
+}
