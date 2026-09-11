@@ -134,6 +134,19 @@ cmd_up() {
     curl -s -m 10 "$GLM_BASE/v1/models" > "$res/glm-models.json" || true
     log "GLM healthy (boot ${boot_secs}s)"
 
+    if [ "${SKIP_SYNTH:-0}" = "1" ]; then
+        log "SKIP_SYNTH=1 - jumping straight to hermes tasks"
+        state "benching"
+        run_bench "$res" hermes_tasks_glm ssh -o BatchMode=yes x570 'bash ~/glm53-hermes/run-hermes-real-tasks.sh --treatment glm' || failed=1
+        collect_glm_logs "$res"
+        if [ "$failed" = "1" ] && ! glm_health; then
+            state "bench_failed"; python3 "$BIN/summarize.py" "$res" || true; exit 2
+        fi
+        state "benched"
+        log "hermes GLM leg done; call 'restore' when ready to bring DS back"
+        return 0
+    fi
+
     state "benching"
     local failed=0
     run_bench "$res" decode_structured_c1 python3 "$BIN/bench_decode_18888.py" --phase structured --structured --runs 5 --max-tokens 400 --skip-coherence --out "$res/decode-structured.json" || failed=1

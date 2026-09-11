@@ -63,6 +63,40 @@ healthy **544s（~9 分钟）**。
 boot 失败史（同窗口 4 次重试）：cache 属主 ×2（head+worker）→ KV 池不足 ×1
 （500k/0.84）→ host OOM ×1（450k/0.89）→ **成功（300k/0.84）**。
 
+## 完整指标补充（2026-09-11 补录：TTFT / 上下文 / 逐档明细）
+
+### decode TTFT（c1 稳态，400-token 生成）
+- structured：TTFT 中位 **0.340s**（64.1 tok/s）；prose：**0.345s**（24.4 tok/s）
+- 并发冷启动首请求（chunk 排队）：c2 4.3s、c4 6.8s；同批第 2+ 条流 0.34–0.41s
+### 视觉 TTFT（1024×768 流式）
+- off：c1 **1.48s** / c2 5.41s；on(low)：c1 **1.37s** / c2 4.77s
+- 菜单图（1209×853，1,711 prompt tok）端到端：off 16.3s / on 15.4s
+### prefill 阶梯逐档（两轮；prompt tok 为服务端实际计数）
+| 档 | 实际 prompt tok | TTFT（轮1/轮2） | prefill tok/s（轮1/轮2） |
+|---|---|---|---|
+| 8k | 9,561 / 8,974 | 17.4 / 5.9 s | 550 / **1,523**（轮1 含 boot 后 JIT） |
+| 16k | 15,661 / 17,998 | 14.9 / 13.7 s | 1,054 / 1,317 |
+| 32k | 36,444 / 34,106 | 28.5 / 21.1 s | 1,278 / 1,614 |
+| 64k | 73,327 / 73,330 | 55.9 / 52.4 s | 1,312 / 1,398 |
+| 128k | 147,102 / 156,439 | 126.6 / 117.1 s | 1,162 / 1,336 |
+| 256k | 267,274 / 285,950 | 205.5 / 225.2 s | 1,301 / 1,270 |
+### 上下文 / KV（生效值）
+- `MAX_MODEL_LEN=300000`（本 kit UMA 0.84 包络下的选择；>300k prompt 直接拒绝）
+- KV：fp8_ds_mla，可用 **9.87 GiB** → 池 **309,523 tokens = 300k 的 1.03×**
+- 每 1M token KV 需求 ≈ 7.4 GiB 固定 + 7.1 GiB（仓库公式，MNBT7168）
+- 对照：DS 现网 1M ctx / 1,808,321 池（1.72×）；仓库 kit 默认 850k / ~1M 池
+- prefix cache 仅 3584-block 对齐命中；阶梯两轮 salt 唯一（真冷启动），轮 1 慢是
+  boot 后 JIT 而非缓存差异
+
+## Hermes 真实任务对比（2026-09-11 晚窗口补测）
+
+原窗口未跑 hermes 真实任务集（codex-quota-reset / daily-stock-price-monitor /
+hermes-version-check，family-kitchen-helper profile 收集的 3 个 cron agent 任务）。
+当晚 22:00 窗口补测：GLM 腿在 DS 停机窗口内跑（:18888），DS 对照腿在恢复生产后跑
+（:8890）。runner：`execution/glm53-eval/run-hermes-real-tasks.sh`（x570
+`~/glm53-hermes/`），采集 hermes agent 用量 + 服务端 vLLM prefill/decode TPS。
+结果追加于此（待窗口完成后填写）。
+
 ## 窗口时间线（CST）
 
 - 23:48 首次编排（裸 compose stop 无效→安全门自动回滚，无损）
