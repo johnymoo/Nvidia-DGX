@@ -208,7 +208,7 @@ write_summary() {
               + " | " + ((.usage.cache_read_tokens // 0)|tostring)
               + " | " + ((.usage.output_tokens // 0)|tostring)
               + " | " + ((.server.decode_tps // 0)|tostring)
-              + " | " + (.max_server_requests_running|tostring) + " |"] | join("\n")))' "$ROOT/summary.json" > "$ROOT/report.md"
+              + " | " + (.max_server_requests_running|tostring) + " |"] | join("\n"))' "$ROOT/summary.json" > "$ROOT/report.md"
     cat "$ROOT/report.md"
 }
 

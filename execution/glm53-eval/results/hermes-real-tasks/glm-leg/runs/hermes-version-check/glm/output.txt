@@ -1,0 +1,22 @@
+检查完成，结果如下（注意：`~/.hermes` 本身不是 git 仓库，实际代码仓库在 `~/.hermes/hermes-agent`，我在那里执行了检查）：
+
+**版本对比**
+
+- 当前本地版本：`v2026.8.31-934-g63279301bc`（基础标签 v2026.8.31，之上还有 934 个本地提交，HEAD 在 63279301bc）
+- 远程最新标签：`v2026.9.7`（之后依次是 v2026.8.31、v2026.8.27、v2026.8.19、v2026.8.18）
+- 是否有更新：**有**。本地 HEAD 落后 origin/main 约 5157 个提交（`hermes --version` 也提示 "6019 commits behind"）
+
+**远程更新内容摘要**（HEAD..origin/main，最近 30 条）
+
+主要是围绕 state.db / SessionDB 的一大批稳定性和健壮性修复：
+
+- 修复 state 层的 model_config JSON 读取与损坏行容错（一条损坏的时间戳/超大 IN 列表不再导致 sessions 列表、导出、insights 崩溃）
+- 大查询分批处理，避免 SQLite "too many SQL variables" 错误（批量删除、消息导出等）
+- 会话/配置文件删除时正确释放 SessionDB 句柄；desktop 启动句柄绑定到正确的 profile home
+- session_search 修复：裸 session id 不再读到其他 profile 的 state.db
+- WAL 相关：读连接池按确认的 WAL header 启用、SQLITE_IOERR 瞬态重试、/proc fd 判定未链接 WAL 副车更严谨
+- 若干 delegation fd 泄漏测试与 async_delegations schema 修正
+
+另有新分支：pi-port/tool-schema-registration-validation、tools-scout/* 等。
+
+**建议**：更新幅度很大（5k+ 提交），如果想升级可运行 `hermes update`；不过由于本地有 934 个未发布提交，升级前建议先确认这些本地改动是否有需要保留的内容。需要我帮你执行升级吗？

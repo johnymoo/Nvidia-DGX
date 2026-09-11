@@ -88,14 +88,40 @@ boot 失败史（同窗口 4 次重试）：cache 属主 ×2（head+worker）→
 - prefix cache 仅 3584-block 对齐命中；阶梯两轮 salt 唯一（真冷启动），轮 1 慢是
   boot 后 JIT 而非缓存差异
 
-## Hermes 真实任务对比（2026-09-11 晚窗口补测）
+## Hermes 真实任务对比（2026-09-11 21:27–21:53 实测）
 
-原窗口未跑 hermes 真实任务集（codex-quota-reset / daily-stock-price-monitor /
-hermes-version-check，family-kitchen-helper profile 收集的 3 个 cron agent 任务）。
-当晚 22:00 窗口补测：GLM 腿在 DS 停机窗口内跑（:18888），DS 对照腿在恢复生产后跑
-（:8890）。runner：`execution/glm53-eval/run-hermes-real-tasks.sh`（x570
-`~/glm53-hermes/`），采集 hermes agent 用量 + 服务端 vLLM prefill/decode TPS。
-结果追加于此（待窗口完成后填写）。
+runner：`execution/glm53-eval/run-hermes-real-tasks.sh`（x570 `~/glm53-hermes/`，
+hermes 必须**经 venv 调用**：`HERMES_BIN=$HOME/glm53-hermes/hermes-venv`——x570
+系统 python3.10 直跑 launcher 会 import 崩溃，gateway 的 ExecStart 同款 venv 方式
+才可用）。GLM 腿在 DS 停机窗口内跑（:18888），DS 腿在恢复生产后跑（:8890）。
+证据：`execution/glm53-eval/results/hermes-real-tasks/{glm-leg,ds-leg}/`。
+
+| 任务（hermes agent 循环，thinking=low） | GLM wall | DS wall | GLM decode TPS | DS decode TPS | GLM/DS 输出 tok |
+|---|---:|---:|---:|---:|---:|
+| codex-quota-reset | **140.5s** ✅ | 260.7s ✅ | 27.8 | 60.1 | 1,686 / 4,989 |
+| daily-stock-price-monitor | 189.4s ✅ | **166.9s** ✅ | 30.1 | 39.8 | 1,261 / 5,238 |
+| hermes-version-check | 93.9s ✅ | **62.0s** ✅ | 26.0 | 41.6 | 797 / 2,061 |
+| **合计** | **423.9s** | 489.6s | 28.2 | 46.7 | 3,744 / 12,288 |
+
+聚合：GLM 3/3 成功、30 次 API 调用、服务端 prompt cache 命中 **84.4%**、uncached
+prefill **1,085 tok/s**；DS 3/3 成功、26 次调用、cache 命中 88.9%、prefill
+1,320 tok/s。
+
+判读：
+1. **GLM 能完整跑通 hermes agent 任务**（glm47 工具调用 + 多轮循环 + XGrammar
+   全部正常），这是兼容性的关键验证——3/3 无一失败。
+2. 总 wall GLM 快 16%（424s vs 490s），但逐任务 1:2 落后：GLM 赢在 codex
+   任务（1.86×），另两个任务 DS 更快。机理：**GLM 输出极简**（总输出只有 DS 的
+   30%），弥补了它 decode TPS 低 40%（28.2 vs 46.7）的劣势；DS 靠高 TPS + 长输出
+   在两个任务上反超。
+3. agent 层 `cache_read_tokens` GLM 报 0 而 DS 报 611,840——是 **API usage 上报
+   差异**（GLM usage 不带 cached_tokens 字段），服务端指标证明 GLM 实际有 84.4%
+   prefix 命中；hermes 若依赖该字段做成本统计会有偏差。
+4. 对"是否切换"的增量结论：hermes 真实任务场景下 GLM 与 DS 端到端体感相当
+   （-16% ~ +13%），没有数量级差距；决策仍应回到菜单质量（32–38 vs 9）、散文
+   decode（24 vs 38–50）、上下文（300k vs 1M）与非商业许可四个硬约束上。
+
+窗口停机 33 分钟（21:12–21:44，DS healthy + 冒烟通过）。
 
 ## 窗口时间线（CST）
 

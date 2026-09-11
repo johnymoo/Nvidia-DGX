@@ -137,7 +137,12 @@ cmd_up() {
     if [ "${SKIP_SYNTH:-0}" = "1" ]; then
         log "SKIP_SYNTH=1 - jumping straight to hermes tasks"
         state "benching"
-        run_bench "$res" hermes_tasks_glm ssh -o BatchMode=yes x570 'bash ~/glm53-hermes/run-hermes-real-tasks.sh --treatment glm' || failed=1
+        local failed=0
+        if [ -n "${X570_SSH:-}" ]; then
+            run_bench "$res" hermes_tasks_glm ssh -o BatchMode=yes "$X570_SSH" 'HERMES_BIN=$HOME/glm53-hermes/hermes-venv bash ~/glm53-hermes/run-hermes-real-tasks.sh --treatment glm' || failed=1
+        else
+            log "X570_SSH not set - skipping in-window glm leg (drive externally)"
+        fi
         collect_glm_logs "$res"
         if [ "$failed" = "1" ] && ! glm_health; then
             state "bench_failed"; python3 "$BIN/summarize.py" "$res" || true; exit 2
@@ -202,6 +207,14 @@ cmd_restore() {
             log "DS restored AND smoke OK (1+1=2)"
         else
             log "WARN: DS healthy but smoke unexpected (recorded)"
+        fi
+        if [ -n "${X570_SSH:-}" ] && [ "${RUN_DS_LEG:-1}" = "1" ]; then
+            log "running hermes DS comparison leg (best-effort, against production DS)"
+            if ssh -o BatchMode=yes "$X570_SSH" 'HERMES_BIN=$HOME/glm53-hermes/hermes-venv bash ~/glm53-hermes/run-hermes-real-tasks.sh --treatment ds' >"$res/hermes-ds-leg.out" 2>&1; then
+                log "hermes DS leg OK"
+            else
+                log "hermes DS leg FAILED (recorded in hermes-ds-leg.out; non-blocking)"
+            fi
         fi
         state "done"
     else

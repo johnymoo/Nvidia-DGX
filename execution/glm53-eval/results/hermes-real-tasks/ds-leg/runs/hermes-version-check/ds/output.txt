@@ -1,0 +1,25 @@
+检查完成。下面是结果。
+
+当前版本（本地）
+- 安装目录：/home/chriswang/.hermes/hermes-agent（git 安装）
+- git describe：v2026.8.31-934-g63279301bc
+- 分支：main，HEAD = 63279301bc「fix(reasoning): retry after a mandatory-reasoning 400 resends the user's own effort」
+- hermes --version：Hermes Agent v0.21.0 (2026.8.31)，upstream a2413495
+
+最新版本（远程）
+- 已拉到的最新的 tag：v2026.9.7（更早的有 v2026.8.31 / v2026.8.27 / v2026.8.19 / v2026.8.18）
+
+是否有更新
+- 有更新。本地落后 origin/main 共 6033 个提交（git rev-list HEAD..origin/main --count = 6033）
+- 即：本地基于 v2026.8.31 又往前走了 934 个提交，但仍落后于最新标签 v2026.9.7 及 origin/main（head = 04dd80a977）
+- hermes --version 也明确提示「Update available: 6033 commits behind — run 'hermes update'」
+
+更新内容摘要（HEAD..origin/main，无 merge 提交，取前段主要条目）
+本次更新集中在状态库（state.db）健壮性与恢复、会话管理、桌面端/网关稳定性上，大致可归为几类：
+- 状态库损坏恢复与 WAL 抢救：损坏 state.db 判定为 503 节流而非每次 traceback；FTS/影子表损坏按 fts_index 分类；抢救被替换/损坏的 WAL 侧车文件；salvage 页码头损坏库、被目标 schema 拒绝的行、INT64 边界 rowid；批量删除改为分块规避「too many SQL variables」
+- 会话与导出修复：sessions repair --check-only 对不健康存储返回非零；export_all 批量消息水合；session_search 裸 id 不再读别的 profile 的 state.db；删除 profile 时正确释放 SessionDB 句柄
+- 桌面端/LRU 池：等被逐出的后端释放槽位、await LRU teardown、池槽超时可操作化、主后端路由锁定到启动的 profile、远程 dispatch 探测冷启动预算
+- 网关/hosted-rooms：profile 网关不得写主 state.db，hosted-room 状态隔离到共享 state.db；doctor 拒绝在有活跃写者时做 WAL checkpoint
+- 其他：cron 生命周期脚本加 sqlite 锁、reasoning 必答 400 后重试、contributor 映射等
+
+说明：本次我只是做了检查（fetch/describe/tag/log），没有执行升级。如果要应用更新，在对应目录运行 hermes update（或 git pull）即可。需要我现在帮你更新吗？

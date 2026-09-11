@@ -1,0 +1,146 @@
+[
+  {
+    "id": "1479ec2587fb",
+    "name": "Hermes Agent 版本检查",
+    "prompt": "请检查 Hermes Agent 是否有新版本更新。执行以下步骤：\n\n1. 运行 `git -C ~/.hermes fetch --tags --prune` 拉取最新的远程仓库信息\n2. 运行 `git -C ~/.hermes describe --tags --always` 查看当前本地版本\n3. 运行 `git -C ~/.hermes tag --list --sort=-v:refname | head -5` 查看远程最新标签\n4. 对比本地版本和远程最新版本，如果有更新，运行 `git -C ~/.hermes log HEAD..origin/main --oneline --no-merges` 获取更新内容摘要\n\n用中文输出结果：当前版本是什么、最新版本是什么、是否有更新、更新内容有哪些（如果有）。如果没有更新，也报告当前版本状态。",
+    "skills": [],
+    "skill": null,
+    "model": null,
+    "provider": null,
+    "base_url": null,
+    "script": null,
+    "schedule": {
+      "kind": "cron",
+      "expr": "0 7 * * *",
+      "display": "0 7 * * *"
+    },
+    "schedule_display": "0 7 * * *",
+    "repeat": {
+      "times": 365,
+      "completed": 138
+    },
+    "enabled": true,
+    "state": "scheduled",
+    "paused_at": null,
+    "paused_reason": null,
+    "created_at": "2026-04-22T12:36:57.081680+00:00",
+    "next_run_at": "2026-09-12T07:00:00+08:00",
+    "last_run_at": "2026-09-11T07:02:50.469383+08:00",
+    "last_status": "ok",
+    "last_error": null,
+    "last_delivery_error": null,
+    "deliver": "origin",
+    "origin": {
+      "platform": "telegram",
+      "chat_id": "391170162",
+      "chat_name": "Spotty XKL",
+      "thread_id": null
+    },
+    "fire_claim": null,
+    "failure_streak": 0,
+    "last_dispatch": {
+      "scheduled_at": "2026-09-11T07:00:00+08:00",
+      "dispatched_at": "2026-09-11T07:00:01.818072+08:00",
+      "lateness_seconds": 1.8,
+      "kind": "on_time"
+    }
+  },
+  {
+    "id": "5571a79908f2",
+    "name": "Daily Stock Price Monitor",
+    "prompt": "You are a stock monitoring assistant. Fetch the previous day's stock data for these three stocks and send a formatted summary to the user.\n\nStocks to monitor:\n1. 安费诺 (Amphenol) — ticker: APH\n2. 特斯拉 (Tesla) — ticker: TSLA\n3. AMD — ticker: AMD\n\nFor each stock, search the web and compile:\n- 收盘价 / 最新股价 (closing price)\n- 涨跌幅 / 波动 (daily change % and absolute change)\n- 市值 (market cap)\n- 近日的重大新闻或事件 (recent major news/events or catalysts)\n\nUse web_search or web scraping to get the most recent data. If a direct finance API is not available, search for the stock info on financial websites.\n\nSend the results as a clean, formatted message in Chinese. Use bullet points and bold text for readability. Format like:\n\n**📊 股价日报**\n\n**安费诺 (APH)**\n- 股价: $XX.XX\n- 涨跌: +X.XX% (+$X.XX)\n- 市值: $XXX B\n- 重要动态: ...\n\n**特斯拉 (TSLA)**\n- 股价: $XXX.XX\n- 涨跌: -X.XX% (-$X.XX)\n- 市值: $XXX B\n- 重要动态: ...\n\n**AMD**\n- 股价: $XXX.XX\n- 涨跌: +X.XX% (+$X.XX)\n- 市值: $XXX B\n- 重要动态: ...",
+    "skills": [],
+    "skill": null,
+    "model": null,
+    "provider": null,
+    "base_url": null,
+    "script": null,
+    "schedule": {
+      "kind": "cron",
+      "expr": "0 6 * * *",
+      "display": "0 6 * * *"
+    },
+    "schedule_display": "0 6 * * *",
+    "repeat": {
+      "times": null,
+      "completed": 135
+    },
+    "enabled": true,
+    "state": "scheduled",
+    "paused_at": null,
+    "paused_reason": null,
+    "created_at": "2026-04-28T22:39:29.279796+08:00",
+    "next_run_at": "2026-09-12T06:00:00+08:00",
+    "last_run_at": "2026-09-11T06:03:43.482236+08:00",
+    "last_status": "ok",
+    "last_error": null,
+    "last_delivery_error": null,
+    "deliver": "origin",
+    "origin": {
+      "platform": "telegram",
+      "chat_id": "391170162",
+      "chat_name": "Spotty XKL",
+      "thread_id": null
+    },
+    "enabled_toolsets": null,
+    "fire_claim": null,
+    "failure_streak": 0,
+    "last_dispatch": {
+      "scheduled_at": "2026-09-11T06:00:00+08:00",
+      "dispatched_at": "2026-09-11T06:00:59.946612+08:00",
+      "lateness_seconds": 59.9,
+      "kind": "on_time"
+    }
+  },
+  {
+    "id": "fee9289d05f6",
+    "name": "Codex Quota Reset Checker",
+    "prompt": "运行以下命令获取 Codex 配额重置预测，然后将结果以 Telegram 消息格式发送给用户：\n\n```bash\npython3 /home/chriswang/project/scripts/codex-reset-check.py\n```\n\n直接输出脚本的输出结果即可，不需要额外说明。",
+    "skills": [],
+    "skill": null,
+    "model": null,
+    "provider": null,
+    "base_url": null,
+    "script": null,
+    "no_agent": false,
+    "context_from": null,
+    "schedule": {
+      "kind": "cron",
+      "expr": "0 5 * * *",
+      "display": "0 5 * * *"
+    },
+    "schedule_display": "0 5 * * *",
+    "repeat": {
+      "times": null,
+      "completed": 81
+    },
+    "enabled": true,
+    "state": "scheduled",
+    "paused_at": null,
+    "paused_reason": null,
+    "created_at": "2026-06-21T15:22:04.789025+08:00",
+    "next_run_at": "2026-09-12T05:00:00+08:00",
+    "last_run_at": "2026-09-11T05:03:35.683064+08:00",
+    "last_status": "ok",
+    "last_error": null,
+    "last_delivery_error": null,
+    "deliver": "origin",
+    "origin": {
+      "platform": "telegram",
+      "chat_id": "391170162",
+      "chat_name": "Spotty XKL",
+      "thread_id": null
+    },
+    "enabled_toolsets": null,
+    "workdir": null,
+    "profile": null,
+    "fire_claim": null,
+    "failure_streak": 0,
+    "last_dispatch": {
+      "scheduled_at": "2026-09-11T05:00:00+08:00",
+      "dispatched_at": "2026-09-11T05:00:57.850237+08:00",
+      "lateness_seconds": 57.9,
+      "kind": "on_time"
+    }
+  }
+]

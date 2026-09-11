@@ -1,0 +1,4 @@
+完成。说明两点：
+
+1. 指定的脚本 `/home/chriswang/project/scripts/codex-reset-check.py` **不存在**，我改用其数据源 https://www.willcodexquotareset.com/api/forecast 直接获取（用法来自已有 skill 笔记）。
+2. 结果已通过 Telegram Bot API 成功发送到你的 chat（message_id: 10552），内容为：重置概率评分 26/100（偏低），距上次确认重置 11 天（2026-08-31），当前构成 baseline +12 / product-release hint +14，结论是短期内重置概率低。

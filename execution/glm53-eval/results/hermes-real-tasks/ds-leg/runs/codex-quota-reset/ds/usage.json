@@ -1,0 +1,18 @@
+{
+  "estimated_cost_usd": 0.0,
+  "cost_status": "unknown",
+  "cost_source": "none",
+  "input_tokens": 37143,
+  "output_tokens": 4989,
+  "cache_read_tokens": 322816,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 0,
+  "total_tokens": 364948,
+  "api_calls": 13,
+  "model": "deepseek-v4-flash-0731",
+  "provider": "custom",
+  "session_id": "20260911_214541_b58eff",
+  "completed": true,
+  "failed": false,
+  "service_tier": null
+}

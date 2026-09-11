@@ -1,0 +1,11 @@
+{
+  "prompt_tokens": 182330,
+  "prompt_cached_tokens": 154112,
+  "prompt_uncached_tokens": 28218,
+  "generation_tokens": 1573,
+  "prefill_seconds": 22.1918,
+  "decode_seconds": 52.2594,
+  "prompt_tps_uncached": 1271.5512,
+  "decode_tps": 30.0998,
+  "completed_requests": 9
+}

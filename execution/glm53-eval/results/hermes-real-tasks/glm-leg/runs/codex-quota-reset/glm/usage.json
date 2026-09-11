@@ -1,0 +1,18 @@
+{
+  "estimated_cost_usd": 0.0,
+  "cost_status": "unknown",
+  "cost_source": "none",
+  "input_tokens": 415515,
+  "output_tokens": 1686,
+  "cache_read_tokens": 0,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 0,
+  "total_tokens": 417201,
+  "api_calls": 18,
+  "model": "GLM-5.3-Flash-EXL3",
+  "provider": "custom",
+  "session_id": "20260911_212732_2e5fec",
+  "completed": true,
+  "failed": false,
+  "service_tier": null
+}
