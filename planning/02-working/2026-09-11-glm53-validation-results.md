@@ -88,6 +88,31 @@ boot 失败史（同窗口 4 次重试）：cache 属主 ×2（head+worker）→
 - prefix cache 仅 3584-block 对齐命中；阶梯两轮 salt 唯一（真冷启动），轮 1 慢是
   boot 后 JIT 而非缓存差异
 
+## 完整对比表：GLM-5.3-Flash-EXL3 vs DeepSeek-V4-Flash-Vision-Exp（本集群实测汇总）
+
+| 维度 | GLM-5.3-Flash-EXL3（本 kit 实测） | DeepSeek-V4-Flash-Vision-Exp（现网） |
+|---|---|---|
+| 模型/体量 | zai-org GLM-5.3-Flash，EXL3/TR3 4bpw 量化 ~164 GiB（官方 FP8 328 GB 的 54%，KLD 0.0246≈FP8） | DeepSeek-V4-Flash-Vision-Exp @86f746b，权重 ~80 GiB/rank（MoE MXFP4），激活参数（image-prefill）~14.27B |
+| 服务栈 | vLLM fork + ExLlamaV3 EXL3 内核 + E3 grouped fat-expert（sm_121a），镜像 `glm53-flash-sm121:local` | DSpark fork vLLM 0.25.2.dev0 + flashinfer_b12x，镜像 `dspark-vllm-gx10:0.1.1` |
+| 部署 | TP=2 nnodes=2（CX7 fabric 192.168.192.x，GID 3），API :18888 | TP=2 nnodes=2（同链路），API :8890 |
+| 上下文 | **300k**（本 kit UMA 0.84 包络上限；>300k 拒绝） | **1M**（1,048,576） |
+| KV 池 | 309,523 tok（1.03×），fp8_ds_mla，9.87 GiB | 1,808,321 tok（1.72×），nvfp4_ds_mla，~12.2 GiB/rank |
+| prefix cache | 3584 块对齐；hermes 实测命中 84.4%（usage 不报 cached_tokens） | 细粒度；生产 83% / hermes 88.9% |
+| decode c1 structured | **64.1 tok/s**（DFlash2 k=7，accept/step 6.59） | ~43–55 tok/s（MTP k=6，3.11 tok/step） |
+| decode c1 散文 | **24.4 tok/s** | **38–50 tok/s**（全天均值 ~38） |
+| decode 并发聚合 | c2 104 / c4 166 tok/s（structured） | c2 34.8–60.1（vision 流式口径）；c4 未测 |
+| prefill | 1.30–1.61K tok/s（8k–256k 冷，E3）；hermes 实测 uncached 1,085 | 旧栈实测 1.6–1.8K（理论硬顶 ~3.7K）；hermes 实测 uncached 1,320 |
+| TTFT | decode c1 0.34s；视觉 1.37–1.48s；prefill 8k→256k = 5.9→205s | 生产 64%≤0.5s / 86%≤1s；视觉 1.41–1.54s（09-03） |
+| hermes 真实任务 | 3/3 成功，总 wall **423.9s**，decode 28.2 tok/s，输出 3,744 tok | 3/3 成功，总 wall 489.6s，decode 46.7 tok/s，输出 12,288 tok |
+| 菜单生产任务 | off **32/47**、low-thinking **38/47**（15–16s） | off **9/47**（13s）；high 无输出（262s 推理循环打满） |
+| 视觉能力 | 合成题 6/6；image+video，≤100 图/16–8000 tok 图 | 合成题 6/6；≤8 图 |
+| Speculative | DFlash2 k=7（**CC BY-NC-ND 非商业**；回退 MTP k=2 ≈25 tok/s） | 原生 3 层 NextN MTP k=6（MIT） |
+| 许可 | checkpoint ShapleyMCG 1.0；DFlash2 非商业；repo AGPL-3.0 | MIT |
+| 启动时间 | 531–544s（~9 min） | 热启动 4–5 min |
+| UMA/稳定性 | util 0.84 安全；0.89 编译期 host OOM 连杀（GB10 统一内存）；并发上限 4 seqs | util 0.835 含共租验证；#216 已修；并发上限 6 seqs |
+| 客户端适配 | 读 `reasoning` 字段；`enable_thinking`/`reasoning_effort`；usage 无 cached_tokens | hermes/现有客户端零改动 |
+| 定位结论 | 质量强（菜单 3.5–4×）、结构化快、agent 体感打平；散文慢、上下文短、许可受限 | 散文快、上下文长、许可干净、运维最熟；菜单任务不安全 |
+
 ## Hermes 真实任务对比（2026-09-11 21:27–21:53 实测）
 
 runner：`execution/glm53-eval/run-hermes-real-tasks.sh`（x570 `~/glm53-hermes/`，
