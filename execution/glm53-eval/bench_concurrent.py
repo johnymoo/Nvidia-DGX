@@ -94,7 +94,7 @@ def stream_one(base: str, model: str, prompt: str, max_tokens: int, thinking_kwa
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="http://127.0.0.1:18888")
+    ap.add_argument("--base", default="http://127.0.0.1:8890")
     ap.add_argument("--model", default="GLM-5.3-Flash-EXL3")
     ap.add_argument("--out", required=True)
     ap.add_argument("--prompt", choices=["structured", "prose"], required=True)

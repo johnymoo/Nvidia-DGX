@@ -22,7 +22,7 @@ JOBS_FILE="$HERMES_HOME/cron/jobs.json"
 GB10_LAN="192.168.88.181"
 GLM_PROVIDER="local-vllm-glm53"
 GLM_MODEL="GLM-5.3-Flash-EXL3"
-GLM_METRICS_URL="http://${GB10_LAN}:18888/metrics"
+GLM_METRICS_URL="http://${GB10_LAN}:8890/metrics"
 DS_PROVIDER="local-vllm-private-ds"
 DS_MODEL="deepseek-v4-flash-0731"
 DS_METRICS_URL="http://${GB10_LAN}:8890/metrics"
@@ -223,7 +223,7 @@ main() {
     sha256sum "$JOBS_FILE" > "$ROOT/original-jobs.sha256.before"
     sha256sum "$HERMES_HOME/profiles/$SOURCE_PROFILE/config.yaml" > "$ROOT/original-config.sha256.before"
     curl -fsS "http://${GB10_LAN}:8890/v1/models" > "$ROOT/ds-model.before.json" || true
-    curl -fsS "http://${GB10_LAN}:18888/v1/models" > "$ROOT/glm-model.before.json" || true
+    curl -fsS "http://${GB10_LAN}:8890/v1/models" > "$ROOT/glm-model.before.json" || true
 
     log "Creating isolated profile $BENCH_PROFILE"
     "$HERMES_BIN" profile create "$BENCH_PROFILE" \
@@ -234,7 +234,7 @@ main() {
     PROFILE_CREATED=1
 
     "$HERMES_BIN" -p "$BENCH_PROFILE" config set --force providers.local-vllm-glm53 \
-        '{"name":"local-vllm-glm53","base_url":"http://'"${GB10_LAN}"':18888/v1","api_key":"no-key-required","default_model":"GLM-5.3-Flash-EXL3","extra_body":{"chat_template_kwargs":{"enable_thinking":true},"reasoning_effort":"low"}}' \
+        '{"name":"local-vllm-glm53","base_url":"http://'"${GB10_LAN}"':8890/v1","api_key":"no-key-required","default_model":"GLM-5.3-Flash-EXL3","extra_body":{"chat_template_kwargs":{"enable_thinking":true},"reasoning_effort":"low"}}' \
         >> "$ROOT/profile-config.log"
     "$HERMES_BIN" -p "$BENCH_PROFILE" config set --force providers.local-vllm-private-ds \
         '{"name":"local-vllm-private-ds","base_url":"http://'"${GB10_LAN}"':8890/v1","api_key":"not-needed","default_model":"deepseek-v4-flash-0731","extra_body":{"chat_template_kwargs":{"enable_thinking":true},"reasoning_effort":"low"}}' \

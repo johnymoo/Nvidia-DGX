@@ -47,11 +47,11 @@
 <div class="card">
   <div class="legend"><b class="ok">✅ 优</b>　<b class="warn">⚠️ 受限</b>　<b class="bad">❌ 劣</b>　（着色 = 该行相对赢家）</div>
   <h1>GLM-5.3-Flash vs DeepSeek-V4-Flash 全维度对比</h1>
-  <div class="sub">GB10 × 2（DGX Spark）集群实测 · 2026-09-10/11 验证窗口 · 面板：GLM-EXL3 4bpw vs 现网 DeepSeek-Vision-Exp</div>
+  <div class="sub">GB10 × 2（DGX Spark）集群实测 · 2026-09-10/11 基线 + 2026-09-18 v1.6 复验 · GLM-EXL3 4bpw vs 现网 DeepSeek-Vision-Exp</div>
   <table>
     <thead><tr>
       <th class="dim" style="background:#17233d;color:#fff;">维度</th>
-      <th style="width:38%;">GLM-5.3-Flash-EXL3<small>MiaAI-Lab 2×GB10 配方 · 4bpw EXL3 · DFlash2 k=7</small></th>
+      <th style="width:38%;">GLM-5.3-Flash-EXL3<small>MiaAI-Lab 2×GB10 配方 · 4bpw EXL3 · DFlash2 k=7<br>9/18 复验：+InstantTensor 镜像 · fair 调度 · adaptive-k · dense-FP8</small></th>
       <th style="width:38%;">DeepSeek-V4-Flash-Vision-Exp<small>现网 DSpark 栈 · MoE MXFP4 · MTP k=6</small></th>
     </tr></thead>
     <tbody>
@@ -63,7 +63,7 @@
       </tr>
       <tr>
         <td class="dim">服务栈</td>
-        <td>vLLM fork + ExLlamaV3 EXL3 内核<br>E3 grouped fat-expert（sm_121a）</td>
+        <td>vLLM fork + ExLlamaV3 EXL3 内核<br>E3 grouped fat-expert（sm_121a）<br>9/18：v1.6.0 launcher（InstantTensor 加载器与裸机显存不兼容，改标准加载）</td>
         <td>DSpark fork vLLM 0.25.2<br>flashinfer_b12x（原生路径）</td>
       </tr>
       <tr>
@@ -79,43 +79,43 @@
       <tr class="section"><td colspan="3">速度（越快越好）</td></tr>
       <tr>
         <td class="dim">decode c1 结构化</td>
-        <td class="win">64.1 tok/s（accept 6.59/step）</td>
+        <td class="win"><b>71.7</b> tok/s（9/18 复验；stock 64.1，+12%；accept 6.86/step）</td>
         <td>43–55 tok/s（3.11 tok/step）</td>
       </tr>
       <tr>
         <td class="dim">decode c1 散文</td>
-        <td class="lose">24.4 tok/s</td>
+        <td class="lose">33.3 tok/s（9/18 复验；stock 24.4，<b>+37%</b>；与 DS 差距收窄但仍慢）</td>
         <td class="win">38–50 tok/s（全天均值 ~38）</td>
       </tr>
       <tr>
         <td class="dim">并发聚合（结构化）</td>
-        <td class="win">c2 104 / c4 166 tok/s</td>
+        <td class="win">c2 108.8 / c4 167.9（结构化）<br>c2 散文 <b>46.9</b>（stock 26.9，+74%）</td>
         <td>c2 34.8–60.1（口径不同）· c4 未测</td>
       </tr>
       <tr>
         <td class="dim">prefill</td>
-        <td>1.30–1.61K tok/s（8k–256k 冷）<br>hermes 实测 1,085</td>
+        <td>stock 1.30–1.61K；9/18 复验 1.03–1.36K<br>（fair 分块接管，32k+ 档 -10~21%，可设 skip 恢复）</td>
         <td class="win">旧栈 1.6–1.8K（硬顶 ~3.7K）<br>hermes 实测 1,320</td>
       </tr>
       <tr>
         <td class="dim">TTFT</td>
-        <td>decode 0.34s · 视觉 1.37–1.48s<br>prefill 8k→256k：5.9s→205s</td>
+        <td>decode 0.31s（9/18）· 视觉 1.37–1.48s<br>prefill 8k→256k：5.9s→205s</td>
         <td>生产 64%≤0.5s · 视觉 1.41–1.54s</td>
       </tr>
       <tr class="section"><td colspan="3">质量与真实任务</td></tr>
       <tr>
         <td class="dim">菜单生产任务<br><span style="font-weight:400;color:#7b8794;">47 项判分</span></td>
-        <td class="win">off <b style="font-size:16px;">32/47</b> · low-thinking <b style="font-size:16px;">38/47</b><br>（15–16s，无循环）</td>
+        <td class="win">off <b style="font-size:16px;">32/47</b> · low-thinking <b style="font-size:16px;">38/47</b><br>（9/18 复验零回退 —— dense-FP8 数值改动未伤菜单）</td>
         <td class="lose">off 9/47 · high 无输出<br>（262s 推理循环打满 16k tok）</td>
       </tr>
       <tr>
         <td class="dim">hermes 真实任务<br><span style="font-weight:400;color:#7b8794;">3 个 agent 任务</span></td>
-        <td class="win">3/3 ✅ · 总 wall 423.9s<br>输出极简（3,744 tok，DS 的 30%）</td>
+        <td class="win">3/3 ✅ · 总 wall <b>243.3s</b>（9/18；stock 423.9 → -43%，DS 的 50%）<br>输出极简（3,311 tok）</td>
         <td>3/3 ✅ · 总 wall 489.6s<br>decode TPS 更高（46.7 vs 28.2）</td>
       </tr>
       <tr>
         <td class="dim">视觉</td>
-        <td>合成题 6/6 · ≤100 图/提示</td>
+        <td>合成题 5/6（9/18；stock 6/6，-1 待复验）· ≤100 图/提示</td>
         <td>合成题 6/6 · ≤8 图/提示</td>
       </tr>
       <tr class="section"><td colspan="3">许可与运维</td></tr>
@@ -136,14 +136,14 @@
       </tr>
       <tr>
         <td class="dim">一句话定位</td>
-        <td><b>质量强</b>（菜单 3.5–4×）、结构化快、agent 打平；散文慢、上下文短、许可受限</td>
+        <td><b>质量强</b>（菜单 3.5–4×）、agent 路由显著最快（wall -50%）；散文仍略慢、上下文短、许可受限</td>
         <td><b>均衡省心</b>：散文快、1M 上下文、许可干净；菜单任务不安全（❌）</td>
       </tr>
     </tbody>
   </table>
   <div class="foot">
-    结论：没有全胜方。切换/灰度的取舍 = 菜单视觉质量（GLM 强）vs 散文速度 + 1M 上下文 + MIT 许可 + 运维成本（DS 强）。可选项：按路由灰度（vision/菜单类 → GLM）。<br>
-    数据来源：GB10 集群实测（2026-09-10/11 验证窗口，DS 为现网生产数字）· 详情见 planning/02-working/2026-09-11-glm53-validation-results.md
+    结论：没有全胜方。9/18 复验后 GLM 的 agent 路由论据变强（wall 243s vs DS 490s），散文差距收窄（33 vs 38–50）但未反超；菜单生态位 ds41（38/47，MIT）已可替代。许可（DFlash2 非商业）仍是硬约束。可选项：按路由灰度（agent/菜单视觉类 → GLM 或 ds41）。
+    数据来源：GB10 集群实测（2026-09-10/11 基线 + 2026-09-18 v1.6 复验，DS 为现网生产数字）· 详情见 planning/02-working/2026-09-11-glm53-validation-results.md 与 2026-09-18-glm53-v16-revalidation-results.md<br>
   </div>
 </div>
 </body>

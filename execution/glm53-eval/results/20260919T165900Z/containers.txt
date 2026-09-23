@@ -1,0 +1,7 @@
+glm53-exl3-head	Up 30 minutes
+private-llm-dcgm-exporter	Up 4 days
+private-llm-node-vmagent	Up 4 days
+qwen36-8004-proxy	Up 2 weeks (healthy)
+pdf2md-api	Exited (0) 5 weeks ago
+tradingagents-ashare	Exited (143) About an hour ago
+rife-interp	Exited (137) 4 months ago

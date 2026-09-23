@@ -1,0 +1,97 @@
+{
+  "prompt": "structured",
+  "concurrency": 2,
+  "runs": [
+    {
+      "run": 1,
+      "wall_s": 9.113,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 87.79,
+      "median_ttft_s": 0.208,
+      "median_tok_s": 44.81,
+      "streams": [
+        {
+          "ttft_s": 0.272,
+          "wall_s": 9.113,
+          "completion_tokens": 400,
+          "tok_s": 45.13,
+          "finish_reason": "length",
+          "text_head": "The user wants me to count from 1 to 200, outputting only the numbers separated by spaces, with no o",
+          "error": null
+        },
+        {
+          "ttft_s": 0.144,
+          "wall_s": 9.11,
+          "completion_tokens": 400,
+          "tok_s": 44.5,
+          "finish_reason": "length",
+          "text_head": "The user wants me to count from 1 to 200, outputting only the numbers separated by spaces, with no o",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "wall_s": 9.436,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 84.78,
+      "median_ttft_s": 0.378,
+      "median_tok_s": 44.58,
+      "streams": [
+        {
+          "ttft_s": 0.295,
+          "wall_s": 9.219,
+          "completion_tokens": 400,
+          "tok_s": 44.71,
+          "finish_reason": "length",
+          "text_head": "The user wants me to count from 1 to 200, outputting only the numbers separated by spaces, with no o",
+          "error": null
+        },
+        {
+          "ttft_s": 0.46,
+          "wall_s": 9.435,
+          "completion_tokens": 400,
+          "tok_s": 44.45,
+          "finish_reason": "length",
+          "text_head": "The user wants me to count from 1 to 200, outputting only the numbers separated by spaces, with no o",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "wall_s": 9.829,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 81.4,
+      "median_ttft_s": 0.455,
+      "median_tok_s": 43.01,
+      "streams": [
+        {
+          "ttft_s": 0.553,
+          "wall_s": 9.828,
+          "completion_tokens": 400,
+          "tok_s": 43.02,
+          "finish_reason": "length",
+          "text_head": "The user wants me to count from 1 to 200, outputting only the numbers separated by spaces, with no o",
+          "error": null
+        },
+        {
+          "ttft_s": 0.356,
+          "wall_s": 9.637,
+          "completion_tokens": 400,
+          "tok_s": 42.99,
+          "finish_reason": "length",
+          "text_head": "The user wants me to count from 1 to 200, outputting only the numbers separated by spaces, with no o",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "median_aggregate_tok_s": 84.78,
+    "median_stream_tok_s": 44.58
+  }
+}

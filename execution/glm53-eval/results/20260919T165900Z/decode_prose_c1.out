@@ -1,0 +1,31 @@
+[bench] run 1/5 phase=prose
+{"tok_s": 34.96833467623942, "ttft_s": 0.23132318700663745, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.5567, "accepted_per_step": 2.295, "pos": [0.8443, 0.5902, 0.418, 0.3197, 0.0574, 0.0328, 0.0328]}
+[bench] run 2/5 phase=prose
+{"tok_s": 30.40308831903578, "ttft_s": 0.22303241677582264, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.5047, "accepted_per_step": 2.007, "pos": [0.7687, 0.6119, 0.3507, 0.2313, 0.0299, 0.0075, 0.0075]}
+[bench] run 3/5 phase=prose
+{"tok_s": 31.467728774172897, "ttft_s": 0.22633182583376765, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.4925, "accepted_per_step": 1.912, "pos": [0.781, 0.562, 0.2847, 0.2117, 0.0438, 0.0146, 0.0146]}
+[bench] run 4/5 phase=prose
+{"tok_s": 30.521737787504847, "ttft_s": 0.30581918521784246, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.5085, "accepted_per_step": 2.0, "pos": [0.806, 0.5821, 0.3507, 0.2164, 0.0299, 0.0075, 0.0075]}
+[bench] run 5/5 phase=prose
+{"tok_s": 31.911024883619007, "ttft_s": 0.3100027870386839, "completion_tokens": 400, "finish_reason": "length", "nan": false, "accept_ratio": 0.4853, "accepted_per_step": 1.941, "pos": [0.7794, 0.5735, 0.3088, 0.2353, 0.0294, 0.0074, 0.0074]}
+[bench] coherence
+{
+  "phase": "prose",
+  "health_code": 200,
+  "health_body": "",
+  "ts": 1789808989.1211143,
+  "prompt": "hashmap-prose",
+  "thinking": false,
+  "temperature": 0,
+  "tok_s_median": 31.467728774172897,
+  "tok_s_min": 30.40308831903578,
+  "tok_s_max": 34.96833467623942,
+  "ttft_median_s": 0.23132318700663745,
+  "completion_tokens_median": 400.0,
+  "accept_ratio_median": 0.5047,
+  "accepted_per_step_median": 2.0,
+  "any_nan": false,
+  "coherent": true,
+  "health_code_after": 200
+}
+wrote /home/chriswang/glm53-eval/results/20260919T165900Z/decode-prose.json

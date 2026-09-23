@@ -1,0 +1,97 @@
+{
+  "prompt": "prose",
+  "concurrency": 2,
+  "runs": [
+    {
+      "run": 1,
+      "wall_s": 17.094,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 46.8,
+      "median_ttft_s": 0.623,
+      "median_tok_s": 24.45,
+      "streams": [
+        {
+          "ttft_s": 0.623,
+          "wall_s": 16.803,
+          "completion_tokens": 400,
+          "tok_s": 24.66,
+          "finish_reason": "length",
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a d",
+          "error": null
+        },
+        {
+          "ttft_s": 0.622,
+          "wall_s": 17.092,
+          "completion_tokens": 400,
+          "tok_s": 24.23,
+          "finish_reason": "length",
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a d",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "wall_s": 16.743,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 47.78,
+      "median_ttft_s": 0.361,
+      "median_tok_s": 25.3,
+      "streams": [
+        {
+          "ttft_s": 0.361,
+          "wall_s": 15.573,
+          "completion_tokens": 400,
+          "tok_s": 26.23,
+          "finish_reason": "length",
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a d",
+          "error": null
+        },
+        {
+          "ttft_s": 0.361,
+          "wall_s": 16.742,
+          "completion_tokens": 400,
+          "tok_s": 24.36,
+          "finish_reason": "length",
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a d",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "wall_s": 18.295,
+      "success": 2,
+      "errors": 0,
+      "aggregate_tok_s": 43.73,
+      "median_ttft_s": 0.696,
+      "median_tok_s": 22.9,
+      "streams": [
+        {
+          "ttft_s": 0.395,
+          "wall_s": 18.294,
+          "completion_tokens": 400,
+          "tok_s": 22.29,
+          "finish_reason": "length",
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a d",
+          "error": null
+        },
+        {
+          "ttft_s": 0.997,
+          "wall_s": 17.972,
+          "completion_tokens": 400,
+          "tok_s": 23.51,
+          "finish_reason": "length",
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a d",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "median_aggregate_tok_s": 46.8,
+    "median_stream_tok_s": 24.45
+  }
+}

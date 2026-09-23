@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双 GB10 推理栈解剖 · Mia EXL3 vs eugr B12X/NVFP4 · KV 差距与 DS4.1 达标评估</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --border:#2d3646;
+    --text:#e6edf3; --muted:#9aa7b8; --dim:#6e7b8f;
+    --blue:#58a6ff; --green:#3fb950; --red:#f85149; --orange:#f0883e;
+    --purple:#bc8cff; --cyan:#39c5cf; --yellow:#e3b341;
+    --exl3:#f0883e; --nvfp4:#58a6ff; --ds41:#3fb950;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;font-size:16px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header{padding:56px 0 36px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#10161f 0%,var(--bg) 100%)}
+  .kicker{color:var(--cyan);font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px}
+  h1{font-size:34px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+  h1 small{display:block;font-size:16px;color:var(--muted);font-weight:400;margin-top:12px;line-height:1.6}
+  .meta{margin-top:18px;font-size:13px;color:var(--dim)}
+  .meta b{color:var(--muted);font-weight:600}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 24px}
+  nav a{padding:12px 14px;font-size:13.5px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}
+  nav a:hover{color:var(--text);text-decoration:none;border-bottom-color:var(--border)}
+  nav a.hot{color:var(--cyan)}
+
+  section{padding:52px 0 8px}
+  h2{font-size:25px;font-weight:700;margin-bottom:6px;letter-spacing:-.01em}
+  h2 .no{color:var(--cyan);font-family:ui-monospace,monospace;font-size:18px;margin-right:10px}
+  .sub{color:var(--muted);font-size:15px;margin-bottom:26px}
+  h3{font-size:18px;margin:30px 0 12px;color:var(--text)}
+  h3 .tag{font-size:12px;color:var(--dim);font-weight:400;margin-left:8px}
+  p{margin:12px 0;color:var(--text)}
+  p.lead{font-size:17px}
+  .muted{color:var(--muted)}
+  .dim{color:var(--dim);font-size:13.5px}
+  b.hl{color:var(--yellow);font-weight:600}
+  b.g{color:var(--green)} b.r{color:var(--red)} b.b{color:var(--blue)} b.o{color:var(--orange)} b.p{color:var(--purple)} b.c{color:var(--cyan)}
+
+  .cards{display:grid;gap:14px;margin:22px 0}
+  .cards.c3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .cards.c2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px 22px}
+  .card h4{font-size:15.5px;margin-bottom:10px}
+  .card .big{font-size:30px;font-weight:700;font-family:ui-monospace,"SF Mono",monospace;letter-spacing:-.02em}
+  .card .cap{font-size:13px;color:var(--muted);margin-top:4px}
+  .card.exl3{border-top:3px solid var(--exl3)} .card.nv{border-top:3px solid var(--nvfp4)} .card.ds{border-top:3px solid var(--ds41)}
+  .pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;margin:2px 4px 2px 0;border:1px solid var(--border);color:var(--muted)}
+  .pill.ok{color:var(--green);border-color:rgba(63,185,80,.4)}
+  .pill.no{color:var(--red);border-color:rgba(248,81,73,.4)}
+  .pill.mid{color:var(--yellow);border-color:rgba(227,179,65,.4)}
+
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;background:var(--panel);border-radius:10px;overflow:hidden}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.num{font-family:ui-monospace,monospace;white-space:nowrap}
+  tr.hlrow td{background:rgba(88,166,255,.06)}
+  .th-exl3{color:var(--exl3)!important} .th-nv{color:var(--nvfp4)!important} .th-ds{color:var(--ds41)!important}
+
+  code{font-family:ui-monospace,"SF Mono",monospace;font-size:.9em;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--cyan)}
+  pre{background:#0a0e14;border:1px solid var(--border);border-radius:10px;padding:16px 18px;overflow-x:auto;margin:16px 0;font-size:13px;line-height:1.65}
+  pre code{background:none;border:none;padding:0;color:#c9d5e4}
+  .logline{color:var(--dim)}
+  .logline b{color:var(--yellow);font-weight:600}
+
+  .note{border-left:3px solid var(--blue);background:rgba(88,166,255,.07);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;font-size:14.5px}
+  .note.warn{border-left-color:var(--orange);background:rgba(240,136,62,.07)}
+  .note.good{border-left-color:var(--green);background:rgba(63,185,80,.07)}
+  .note b:first-child{display:block;margin-bottom:4px}
+
+  .svgbox{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:20px 0}
+  .svgbox .cap{font-size:13px;color:var(--dim);text-align:center;margin-top:10px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 2px 0}
+  .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+  .verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:20px 0}
+  .vcard{border-radius:12px;padding:20px;border:1px solid var(--border);background:var(--panel)}
+  .vcard .req{font-size:13px;color:var(--muted)}
+  .vcard .status{font-size:22px;font-weight:700;margin:6px 0 2px}
+  .vcard .detail{font-size:13.5px;color:var(--muted)}
+  .vcard.pass{border-color:rgba(63,185,80,.45)} .vcard.pass .status{color:var(--green)}
+  .vcard.near{border-color:rgba(227,179,65,.45)} .vcard.near .status{color:var(--yellow)}
+  .vcard.fail{border-color:rgba(248,81,73,.45)} .vcard.fail .status{color:var(--red)}
+
+  footer{margin-top:64px;border-top:1px solid var(--border);padding:28px 0 48px;font-size:13px;color:var(--dim)}
+  .toc-anchor{position:relative;top:-90px;display:block}
+  @media(max-width:720px){h1{font-size:26px}.cards.c3,.cards.c2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">GB10-DS · 双 DGX Spark (GB10) · TP=2 · 2026-09-21</div>
+    <h1>两套推理栈的完整解剖
+      <small>Mia EXL3 栈（上一版生产）vs eugr B12X/NVFP4 栈（当前生产）——同一个 GLM-5.3-Flash 模型，两种完全不同的"打开方式"；顺带回答：DeepSeek-V4.1-Flash 有没有机会拿到同等推理体验？</small>
+    </h1>
+    <div class="meta">
+      <b>证据基线</b>：三套栈的真实启动日志 + 模型 config.json + 20260917/20260919/20260921 三轮基准实测 · 所有数字可溯源（见 <a href="#evidence">§8 证据附录</a>）
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#tldr">速览</a>
+  <a href="#basics">小白课堂</a>
+  <a href="#stacks">两套栈是什么</a>
+  <a href="#quant">量化科普</a>
+  <a href="#arch">注意力架构</a>
+  <a href="#kv" class="hot">KV 差距解构</a>
+  <a href="#perf">性能对比</a>
+  <a href="#ds41" class="hot">DS4.1 达标评估</a>
+  <a href="#evidence">证据附录</a>
+</div></nav>
+
+<div class="wrap">
+
+<!-- ============ TLDR ============ -->
+<span class="toc-anchor" id="tldr"></span>
+<section>
+  <h2><span class="no">§0</span>一分钟速览</h2>
+  <p class="sub">给赶时间的你：三句话 + 三张卡片。</p>
+  <p class="lead">
+    ① 两套栈跑的是<b class="b">同一个模型</b>（GLM-5.3-Flash），差别在"<b>权重怎么存、算子怎么算、KV 池怎么管</b>"：
+    Mia 栈用 EXL3 权重-only 量化 + 反量化计算 + DFlash2 投机解码；eugr 栈用 NVFP4 权重-激活双 4bit + Blackwell FP4 张量核 + MTP 投机解码。
+    ② KV 差距主要<b class="o">不是内存大小问题</b>，而是<b>每 token KV 成本（架构决定）+ max_model_len 分母 + 两套 fork 的记账口径</b>三件事叠加。
+    ③ DS4.1-Flash 距离你的三条硬指标（≥300k 上下文 / KV比&gt;2 / 单流 &gt;30 TPS）<b class="g">只差一个参数</b>，但要追平 GLM 当前体验还有 prefill 与并发两道结构性坎。
+  </p>
+  <div class="cards c3">
+    <div class="card exl3">
+      <h4>GLM-5.3 · Mia EXL3（上一版）</h4>
+      <div class="big" style="color:var(--exl3)">1.51×</div>
+      <div class="cap">KV 并发比 @450k 上下文 · 679,285 tokens · 池 ~12 GiB 级</div>
+      <div style="margin-top:10px">
+        <span class="pill">decode 最快 72.4 tok/s</span>
+        <span class="pill no">admission 悬崖 155s/步</span>
+        <span class="pill">DFlash2 k=7</span>
+      </div>
+    </div>
+    <div class="card nv">
+      <h4>GLM-5.3 · eugr B12X/NVFP4（当前）</h4>
+      <div class="big" style="color:var(--nvfp4)">2.13×</div>
+      <div class="cap">KV 并发比 @350k 上下文 · 746,907 tokens · 钉 6 GiB</div>
+      <div style="margin-top:10px">
+        <span class="pill ok">悬崖消失 1.84s</span>
+        <span class="pill ok">prefill +25~38%</span>
+        <span class="pill mid">decode −5~26%</span>
+      </div>
+    </div>
+    <div class="card ds">
+      <h4>DS-V4.1-Flash · Mia EXL3（9/17 窗口）</h4>
+      <div class="big" style="color:var(--ds41)">1.99×</div>
+      <div class="cap">KV 并发比 @300k 上下文 · 597,614 tokens · 仅钉 2 GiB</div>
+      <div style="margin-top:10px">
+        <span class="pill">单流 41.9/31.3 tok/s</span>
+        <span class="pill ok">每 token KV 仅 3.5 KiB</span>
+        <span class="pill no">32k+ prefill 内存崩</span>
+      </div>
+    </div>
+  </div>
+  <div class="note good">
+    <b>当前生产状态</b>
+    eugr B12X/NVFP4 栈在役（gb10:8890，served name <code>GLM-5.3-Flash-EXL3</code>，350k 上下文）；Mia EXL3 栈双节点容器保留可秒级回滚（<code>glm53-exl3-head/-worker</code>）；DS4.1 权重仍在 gb10 头节点（~385G，worker 侧副本已归档 x570）。
+    <b>2026-09-21 晚更新</b>：双节点 BIOS 升级完成（00.53.02.03 → 01.53.05.01，双节点实测 +1.9 GiB → 121.53 GiB），vLLM 服务暂下线待拉起——§1.1 与 §7.2 已同步更新。
+  </div>
+</section>
+
+<!-- ============ BASICS ============ -->
+<span class="toc-anchor" id="basics"></span>
+<section>
+  <h2><span class="no">§1</span>小白课堂：一台 GB10 的内存都花在哪了</h2>
+  <p class="sub">五个概念看懂后面所有表格：统一内存、权重、激活、KV cache、KV 并发比。</p>
+
+  <h3>1.1 GB10 没有"显存"，只有一锅 128 GB</h3>
+  <p>
+    传统 GPU 是"显卡显存 + 主机内存"两口锅；DGX Spark 的 GB10 芯片把 CPU（20 核 Arm Grace）和 GPU（Blackwell，48 SM）封在一起，
+    共享同一锅 <b>128 GB LPDDR5X 统一内存（UMA）</b>，CPU↔GPU 带宽约 273 GB/s。操作系统、Docker、模型权重、推理时的中间结果、KV cache，
+    <b>全部从这一锅里舀</b>。我们这两台（xFusion FusionXpark 整机）升级 BIOS 前对 CUDA 可见 <b class="hl">119.63 GiB</b>
+    （128 GB 里约 8.4 GB 被固件/内核 carveout）。
+    <b class="g">2026-09-21 晚通过 LVFS 固件更新（BIOS 00.53.02.03 → 01.53.05.01）实测拿回 ~1.9 GiB</b>：
+    双节点均已验证 MemTotal 119.63 → <b class="g">121.53 GiB</b>（gb10-2 先完成，gb10 头节点随后同款）——
+    厂商 carveout 并非不可调，BIOS 更新可以收窄它（论坛 Gigabyte/Asus 先例，本机已验证；升级序：先 SoC/BIOS 后 EC，每次一颗）。
+  </p>
+  <div class="svgbox">
+    <svg viewBox="0 0 980 130" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="10" y="22" fill="#9aa7b8" font-size="13">128 GB 物理统一内存（两台 GB10 各一锅，TP=2 时两锅各装半个模型）</text>
+      <rect x="10" y="34" width="902" height="34" rx="6" fill="#1c2330" stroke="#2d3646"/>
+      <rect x="10" y="34" width="48" height="34" rx="6" fill="#6e7b8f"/>
+      <rect x="58" y="34" width="25" height="34" fill="#9aa7b8"/>
+      <rect x="83" y="34" width="700" height="34" fill="#2f81f7" opacity=".85"/>
+      <rect x="783" y="34" width="48" height="34" fill="#39c5cf"/>
+      <rect x="831" y="34" width="40" height="34" fill="#e3b341"/>
+      <rect x="871" y="34" width="41" height="34" rx="6" fill="#3fb950"/>
+      <text x="18" y="56" fill="#0d1117" font-size="12" font-weight="700">固件 ~6.5G</text>
+      <text x="61" y="56" fill="#0d1117" font-size="11">OS</text>
+      <text x="405" y="56" fill="#fff" font-size="13" font-weight="700">权重 ~84G（NVFP4，半锅）</text>
+      <text x="791" y="56" fill="#0d1117" font-size="12" font-weight="700">KV 6G</text>
+      <text x="836" y="56" fill="#0d1117" font-size="11">激活</text>
+      <text x="876" y="56" fill="#0d1117" font-size="11">余</text>
+      <text x="10" y="96" fill="#6e7b8f" font-size="12">↑ 当前 GLM NVFP4 栈单节点示意（每节点数字；粗略比例）。BIOS 01.53.05.01 升级后每节点额外 +1.9 GiB（图按升级后口径画：固件 carveout 8.4→~6.5G，多出的进"余"）。nvtop 只显示 cudaMalloc 的 ~23G（KV+激活+图），权重走 mmap 文件页不进"GPU MEM"——所以看起来"显存占用不对"，其实没丢。</text>
+    </svg>
+    <div class="cap">图 1-1 · GB10 单节点内存账本（当前 NVFP4 栈在役时：free ≈116/119 GiB）</div>
+  </div>
+
+  <h3>1.2 推理一次请求，内存花在四个地方</h3>
+  <table>
+    <tr><th>科目</th><th>是什么</th><th>大小由谁决定</th></tr>
+    <tr><td><b>权重</b></td><td>模型本身的参数。175G 的 GLM 半个模型摊到每锅 ~87.5G</td><td>模型 × 量化格式，加载后基本不动</td></tr>
+    <tr><td><b>KV cache</b></td><td>注意力"记笔记"：每读一个 token 存一份键值向量，之后每个新 token 都要回头查</td><td><b class="hl">每 token 成本 × 上下文长度 × 并发数</b>——唯一随使用增长的大头</td></tr>
+    <tr><td><b>激活</b></td><td>计算中间结果（矩阵乘的输出、投机解码草稿状态、CUDA 图、NCCL 通信缓冲）</td><td>批大小 × chunk 大小（MNBT）× 内核实现</td></tr>
+    <tr><td><b>系统</b></td><td>Linux + Docker + 监控（已 headless 精简）</td><td>~2-3 GB，没水分</td></tr>
+  </table>
+
+  <h3>1.3 "KV 比"是什么？为什么你只关心 2×</h3>
+  <p>
+    vLLM 启动时会打印一行灵魂日志：<code>GPU KV cache size: N tokens, Maximum concurrency for X tokens per request: Yx</code>。
+    <b class="c">KV 比 Y = 池子总 token 容量 N ÷ 单请求最大上下文 X</b>。
+    Y=2.13 意味着：池子能同时装下 <b>2.13 份</b>满 350k 上下文的请求。
+  </p>
+  <div class="note warn">
+    <b>分母陷阱（本文最重要的一个"啊哈"）</b>
+    KV 比<b>不是</b>内存效率的直接读数——它除以的是各家自己设的 max_model_len。同一个 746,907 token 的池子：
+    除以 350k = <b>2.13×</b>，除以 300k = 2.49×，除以 450k = 1.66×。
+    所以"DS 1.99× vs GLM 2.13×"不能直接读成"GLM 内存更强"——先把三个口径拆开：每 token 成本、池子大小、分母。§5 全文干这个。
+  </div>
+
+  <h3>1.4 每 token KV 成本：从"祖传 GQA"说起</h3>
+  <p>
+    一个传统 bf16 GQA 模型（如 Llama-3.1-70B：8 个 KV 头 × 128 维 × K和V × 80 层 × 2 字节）每 token 要 <b>~320 KiB</b>——
+    300k 上下文一条请求就是 ~94 GB，一锅都装不下一条。所以现代长上下文模型都在疯狂压缩这份"笔记"：
+  </p>
+  <div class="svgbox">
+    <svg viewBox="0 0 980 190" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="10" y="20" fill="#e6edf3" font-size="13" font-weight="700">每 token KV 成本（fp8 存储口径，实测推导）</text>
+      <g font-size="12" fill="#9aa7b8">
+        <text x="150" y="48">祖传 GQA bf16（Llama-70B 级）</text>
+        <rect x="150" y="54" width="820" height="18" rx="4" fill="#6e7b8f" opacity=".55"/>
+        <text x="976" y="68" fill="#e6edf3" text-anchor="end" font-size="12">~320 KiB/token</text>
+
+        <text x="150" y="96">GLM-5.3-Flash @ Mia EXL3 栈（池口径含 mamba 状态+对齐）</text>
+        <rect x="150" y="102" width="48" height="18" rx="4" fill="#f0883e"/>
+        <text x="205" y="116" fill="#f0883e" font-size="12">~19 KiB</text>
+
+        <text x="150" y="144">GLM-5.3-Flash @ eugr NVFP4 栈（6 GiB ÷ 746,907 tok）</text>
+        <rect x="150" y="150" width="22" height="18" rx="4" fill="#58a6ff"/>
+        <text x="178" y="164" fill="#58a6ff" font-size="12">8.4 KiB</text>
+
+        <text x="150" y="86" font-size="0"> </text>
+      </g>
+      <g font-size="12">
+        <text x="150" y="122" fill="0" opacity="0">.</text>
+      </g>
+      <g font-size="12" fill="#9aa7b8">
+        <text x="470" y="144">DS-V4.1-Flash @ Mia EXL3 栈（2 GiB ÷ 597,614 tok）</text>
+        <rect x="470" y="150" width="9" height="18" rx="4" fill="#3fb950"/>
+        <text x="485" y="164" fill="#3fb950" font-size="12">3.5 KiB</text>
+      </g>
+      <text x="10" y="182" fill="#6e7b8f" font-size="11.5">条形按真实比例（320:19:8.4:3.5）——两个 Flash 模型都已把 KV 压到传统模型的 1/40 ~ 1/90，只是路线不同（§4）。EXL3 栈的 ~19 KiB 含记账口径差异，见 §5.3。</text>
+    </svg>
+    <div class="cap">图 1-2 · 每 token KV 成本对比（对数级差距下的线性条形）</div>
+  </div>
+</section>
+
+<!-- ============ STACKS ============ -->
+<span class="toc-anchor" id="stacks"></span>
+<section>
+  <h2><span class="no">§2</span>两套栈到底差在哪：面对面清单</h2>
+  <p class="sub">同一台机器、同一个 GLM-5.3-Flash 模型，两种部署配方。DS4.1 那次是 Mia 配方换了个模型。</p>
+  <table>
+    <tr><th style="width:20%">维度</th><th class="th-exl3">Mia EXL3 栈（上一版 · 回滚保留）</th><th class="th-nv">eugr B12X/NVFP4 栈（当前在役）</th><th class="th-ds">DS4.1 窗口（Mia 配方 + DS 模型）</th></tr>
+    <tr><td>工具链来源</td><td>MiaAI-Lab 专用镜像 <code>ghcr.io/miaai-lab/glm-5.3-flash-2x-dgx-sparks:exl3-instanttensor</code>，自家 vLLM fork</td><td>eugr/spark-vllm-docker（run-recipe/launch-cluster）+ <code>eugr/spark-vllm-b12x</code> 预构建镜像（local-inference-lab vLLM fork，sm_121 CUTE DSL AOT 内核）</td><td>Mia kit <code>ghcr.io/miaai-lab/deepseek-v4.1-flash-exl3-2x-dgx-sparks:2.9bpw</code></td></tr>
+    <tr><td>权重</td><td><code>Mia-AiLab/GLM-5.3-Flash-EXL3-TR3-4bpw</code>（164 GiB）</td><td><code>local-inference-lab/GLM-5.3-Flash-NVFP4-Spark</code>（174.8 GiB，36 shard + MTP 附加）</td><td><code>Mia-AiLab/DeepSeek-V4.1-Flash-EXL3-2.9bpw</code>（39 shard）+ <b class="p">engram 表 190 GiB</b>（官方仓库 shard 47/48）</td></tr>
+    <tr><td>量化路线</td><td>EXL3 4bpw：<b>只压权重</b>，计算时反量化回 bf16</td><td>modelopt_mixed：<b>专家 W4A4</b>（FP4 张量核直算）+ 注意力/共享专家 MXFP8</td><td>EXL3 2.9bpw（同左路线）</td></tr>
+    <tr><td>投机解码</td><td><b>DFlash2 k=7</b>（结构化 accept 6.86/步，98%）</td><td><b>MTP k=5</b>（humming MoE 草稿）</td><td><b>dspark k=3</b>（128 专家小草稿，accept 2.08/步）</td></tr>
+    <tr><td>块大小（KV 页）</td><td class="num">3584（大页，prefix 对齐浪费大）</td><td class="num">256 → 注意力页对齐 4608（+2.86% 填充）</td><td class="num">64</td></tr>
+    <tr><td>KV 池管理</td><td>util 0.88 自动画像，池 ~12 GiB 级</td><td><b>手动钉 6 GiB</b>（--kv-cache-memory-bytes）</td><td><b>手动钉 2 GiB</b>（fp8_ds_mla）</td></tr>
+    <tr><td>上下文窗口</td><td class="num">450,000</td><td class="num">350,000</td><td class="num">300,000</td></tr>
+    <tr><td>MNBT（prefill 步长）</td><td class="num">7168</td><td class="num">2048（内存稳定换的）</td><td class="num">1536</td></tr>
+    <tr><td>端口 / 集群</td><td>8888→8890 兼容名 · CX7 RoCE GID3</td><td>8890 · CX7 RoCE GID3（含镜像一致性补丁）</td><td>18890 · MASTER 29523</td></tr>
+  </table>
+  <div class="note">
+    <b>一句话总结两套哲学</b>
+    Mia 栈追求"decode 极致"：EXL3 权重-only 量化保激活精度 + 超强投机解码（k=7）；
+    eugr 栈追求"prefill 与内存极致"：FP4 直算吞吐 + 更瘦的加载/激活足迹 + 手钉 KV。实测结果（§6）完全印证了这个分工。
+  </div>
+</section>
+
+<!-- ============ QUANT ============ -->
+<span class="toc-anchor" id="quant"></span>
+<section>
+  <h2><span class="no">§3</span>量化科普：EXL3 和 NVFP4 压的是同一块肉吗？</h2>
+  <p class="sub">都叫"4bit"，但一个只压"图书馆的书"，另一个连"看书时的草稿纸"一起压。</p>
+  <h3>3.1 EXL3：weight-only 量化（书压小，阅读时摊开）</h3>
+  <p>
+    EXL3（ExLlamaV3 格式）把<b>权重</b>压到 ~4bit/权重，但<b>激活值（计算中间结果）仍是 bf16</b>。
+    矩阵乘之前要先"反量化"——把 4bit 权重现场还原成 bf16 再算。这换来极好的数值保真（menu 39/47 的质量分就是证据），
+    但 prefill 时要搬运+还原整个专家权重，<b>吃内存带宽</b>，而且反量化过程需要临时缓冲（DS4.1 长 prefill 内存崩的元凶之一）。
+  </p>
+  <h3>3.2 NVFP4：权重-激活双量化（书压小，直接用缩微版读）</h3>
+  <p>当前栈的 GLM checkpoint 是 modelopt_mixed 混合量化，从它的 config.json 里能逐层读出配方：</p>
+  <table>
+    <tr><th>分组</th><th>权重</th><th>激活</th><th>覆盖</th></tr>
+    <tr><td><code>group_nvfp4_routed_experts</code></td><td><b class="b">NVFP4</b>（4bit，组 16）</td><td><b class="b">FP4</b>（4bit，组 16，动态）</td><td>42 个目标：全部路由专家（MoE 主体，288 专家 ×8 激活）</td></tr>
+    <tr><td><code>group_mxfp8_attention</code></td><td>MXFP8（8bit，块 1×32）</td><td>FP8 动态</td><td>402 个目标：全部注意力投影</td></tr>
+    <tr><td><code>group_mxfp8_shared_experts</code></td><td>MXFP8</td><td>FP8 动态</td><td>129 个目标：共享专家</td></tr>
+    <tr><td><code>group_w4a16_nvfp4_mtp_routed_experts</code></td><td>NVFP4</td><td><b>保持 16bit</b></td><td>MTP 草稿层（保草稿精度）</td></tr>
+  </table>
+  <p>
+    关键差异：路由专家的矩阵乘<b class="b">直接在 Blackwell FP4 张量核上跑 W4A4</b>——不反量化、吞吐翻倍、而且没有 bf16 中间权重副本。
+    注意力（对精度敏感）只压到 FP8。这就是 prefill +25~38% 的硬件层来源，也是加载足迹更瘦的原因之一。
+  </p>
+  <div class="svgbox">
+    <svg viewBox="0 0 980 165" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="10" y="20" fill="#e6edf3" font-size="13" font-weight="700">矩阵乘路径对比（MoE 专家层）</text>
+      <g font-size="12.5">
+        <text x="10" y="52" fill="#f0883e" font-weight="700">EXL3</text>
+        <rect x="80" y="38" width="120" height="24" rx="5" fill="#f0883e" opacity=".25" stroke="#f0883e"/>
+        <text x="140" y="55" fill="#f0883e" text-anchor="middle">4bit 权重</text>
+        <path d="M204 50 L232 50" stroke="#9aa7b8" marker-end="url(#arr)"/>
+        <rect x="236" y="38" width="150" height="24" rx="5" fill="#1c2330" stroke="#f0883e"/>
+        <text x="311" y="55" fill="#f0883e" text-anchor="middle">反量化 → bf16 副本</text>
+        <path d="M390 50 L418 50" stroke="#9aa7b8" marker-end="url(#arr)"/>
+        <rect x="422" y="38" width="160" height="24" rx="5" fill="#1c2330" stroke="#9aa7b8"/>
+        <text x="502" y="55" fill="#e6edf3" text-anchor="middle">bf16 GEMM（带宽受限）</text>
+        <text x="600" y="55" fill="#6e7b8f">← prefill 慢 + 反量化缓冲吃内存</text>
+        <text x="10" y="102" fill="#58a6ff" font-weight="700">NVFP4</text>
+        <rect x="80" y="88" width="120" height="24" rx="5" fill="#58a6ff" opacity=".25" stroke="#58a6ff"/>
+        <text x="140" y="105" fill="#58a6ff" text-anchor="middle">FP4 权重</text>
+        <path d="M204 100 L232 100" stroke="#9aa7b8" marker-end="url(#arr)"/>
+        <rect x="236" y="88" width="150" height="24" rx="5" fill="#58a6ff" opacity=".25" stroke="#58a6ff"/>
+        <text x="311" y="105" fill="#58a6ff" text-anchor="middle">FP4 激活（组16缩放）</text>
+        <path d="M390 100 L418 100" stroke="#9aa7b8" marker-end="url(#arr)"/>
+        <rect x="422" y="88" width="160" height="24" rx="5" fill="#1c2330" stroke="#58a6ff"/>
+        <text x="502" y="105" fill="#e6edf3" text-anchor="middle">FP4 张量核直算</text>
+        <text x="600" y="105" fill="#6e7b8f">← 无反量化副本，吞吐×2</text>
+      </g>
+      <text x="10" y="145" fill="#6e7b8f" font-size="11.5">代价：NVFP4 的数值保真弱于 EXL3 同 bit 数（W4A4 对激活量化更激进）——所以草稿层故意保持 A16，质量靠 §6 的 menu/vision 套件验证兜底。</text>
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa7b8"/></marker></defs>
+    </svg>
+    <div class="cap">图 3-1 · EXL3（先还原再算）vs NVFP4（直接 4bit 直算）</div>
+  </div>
+</section>
+
+<!-- ============ ARCH ============ -->
+<span class="toc-anchor" id="arch"></span>
+<section>
+  <h2><span class="no">§4</span>注意力架构：KV 成本的真正出身</h2>
+  <p class="sub">两个模型 config.json 的逐字段对比（本节全部数字来自权重包内的 config，不是猜的）。</p>
+
+  <h3>4.1 进化树一分钟版</h3>
+  <p>
+    <b>MHA</b>（每个头都记笔记）→ <b>MQA/GQA</b>（多个头共享一份笔记）→ <b class="b">MLA</b>（笔记先压缩成一个 512 维小latent 再存，查的时候再解压）→
+    <b class="p">稀疏注意力 DSA</b>（不存全量笔记，配一个"索引员"每次只挑最相关的 512 条来读）→
+    <b class="c">线性注意力/混合架构</b>（大部分层干脆改成"滚动摘要"式的固定大小状态，笔记根本不随长度增长）。
+    DS4.1 和 GLM-5.3 分别站在最后两级，但踩法不同。
+  </p>
+
+  <h3>4.2 DS-V4.1-Flash：极致稀疏 + 190G"外挂记忆"</h3>
+  <table>
+    <tr><th>config 字段</th><th class="num">值</th><th>人话</th></tr>
+    <tr><td><code>num_hidden_layers</code></td><td class="num">40</td><td>40 层，hidden 5120，head_dim 512，64 头</td></tr>
+    <tr><td><code>num_key_value_heads</code></td><td class="num"><b class="g">1</b></td><td>MQA 式单 KV 头（MLA latent 路线，q_lora 1280 / rope 64 / o_lora 1024）</td></tr>
+    <tr><td><code>kv_source_layer_ids</code></td><td class="num">[2, 8, 14, 20]</td><td><b class="hl">只有 4 层存"源 KV"</b>，其余层的 KV 走压缩/替代路线</td></tr>
+    <tr><td><code>compress_ratios</code></td><td class="num">[0,0,2,2,…]</td><td>逐层 KV 压缩率（0=不存，2=压 2 倍…）</td></tr>
+    <tr><td><code>index_topk</code> / <code>index_n_heads</code></td><td class="num">512 / 32×128</td><td>DSA 索引器（8 个索引层）：每个查询只<b>挑 top-512 个 token</b>真正做注意力</td></tr>
+    <tr><td><code>sliding_window</code></td><td class="num"><b class="g">128</b></td><td>滑窗只有 128 token（超短）</td></tr>
+    <tr><td><code>candidate_block_size/topk_blocks</code></td><td class="num">8 / 2048</td><td>候选块级稀疏选择</td></tr>
+    <tr><td><code>engram_*</code></td><td class="num">词表 16M · 嵌入 <b class="p">384,006,168</b> ×256 维 × 2 层（[1,14]）</td><td><b class="p">"engram"表 = 190 GiB 的 n-gram 检索嵌入</b>（官方仓库 shard 47/48，runtime 以 <code>engram_table_dir</code> 挂载）。长程"记忆"大量住在<b>这张权重表</b>里，而不是每 token 的 KV 里</td></tr>
+    <tr><td>MoE / 草稿</td><td class="num">384 专家×6 · dspark 128 专家草稿（层 37-39）· nextn 3</td><td>投机解码是模型原生的（config 自带）</td></tr>
+  </table>
+  <p>
+    所以 DS4.1 每 token 只花 <b class="g">3.5 KiB</b>：真存 KV 的层极少、存的还是压缩 latent、读取时只挑 512 条、滑窗只有 128。
+    它的"长上下文记忆力"很大一部分外包给了那张 190G 的 engram 权重表——<b>固定成本住磁盘/内存，不随 token 增长</b>。
+    这是它 2 GiB 就能撑 597k tokens 的全部秘密。
+  </p>
+  <div class="note warn">
+    <b>代价也在这张表上（推断，日志佐证）</b>
+    190G 的表在 119.6G 的锅里装不下完整热集，只能 mmap 按需换页。9/17 窗口 prefill 阶梯爬到 32k 时宿主 MemAvailable 掉到 795 MB 触发保护中止——
+    时间上与"长上下文首次触碰大范围 engram 页 + EXL3 反量化缓冲"吻合。这解释了为什么 DS4.1 的短板恰好是<b>长 prefill</b>。
+  </div>
+
+  <h3>4.3 GLM-5.3-Flash：混合架构，34 线性 + 11 全注意力</h3>
+  <table>
+    <tr><th>config 字段</th><th class="num">值</th><th>人话</th></tr>
+    <tr><td><code>num_hidden_layers</code></td><td class="num">45</td><td>hidden 4096，64 头</td></tr>
+    <tr><td><code>linear_attn_config.full_attn_layers</code></td><td class="num">[3,7,11,…,43] = <b class="b">11 层</b></td><td><b class="hl">每 4 层才有一层"真注意力"</b>（存 per-token MLA latent：kv_lora_rank 512）</td></tr>
+    <tr><td>其余 34 层</td><td class="num">线性注意力（GDN/KDA 类）</td><td>每序列一个<b>固定大小滚动状态</b>（conv kernel 4，head 64×128），不随 token 数增长——但要为<b>每个并发序列</b>常驻一份，且 MTP 草稿还要多份</td></tr>
+    <tr><td><code>kv_lora_rank</code> 等</td><td class="num">512 latent · qk_nope 256 · v_head 256</td><td>11 个全注意力层的 MLA latent + 32×128 索引器状态</td></tr>
+    <tr><td>页对齐</td><td class="num">注意力页 = 4608 tok（mamba 页对齐 +2.86% 填充）</td><td>混合架构的工程税：KV 池被切成 4 个 4608-token 组，短序列浪费明显</td></tr>
+    <tr><td>MoE / 草稿</td><td class="num">288 专家×8 +1 共享 · MTP nextn 1（W4A16）</td><td>投机解码 MTP k=5（humming MoE 草稿）</td></tr>
+  </table>
+  <p>
+    GLM 每 token <b class="b">8.4 KiB</b>：11 个全注意力层的 512 维 latent（fp8）+ 索引器开销 + 页对齐填充，除下来正好对上（6 GiB ÷ 746,907）。
+    比 DS4.1 贵 2.4 倍，但换来了不需要 190G 外挂表、架构自包含的好处。
+  </p>
+  <div class="svgbox">
+    <svg viewBox="0 0 980 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="10" y="20" fill="#3fb950" font-size="13" font-weight="700">DS-V4.1-Flash · 40 层</text>
+      <g font-size="11">
+        <!-- 40 blocks: idx0..39; kv_source 2,8,14,20 full-ish; index layers 2,8,14,20,24,28,32,36; rest compressed/swa -->
+        <rect x="10" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/><text x="21" y="47" text-anchor="middle" fill="#c9d5e4">0</text>
+        <rect x="34" y="30" width="22" height="26" rx="4" fill="#bc8cff" opacity=".4"/><text x="45" y="47" text-anchor="middle" fill="#c9d5e4">1</text>
+        <rect x="58" y="30" width="22" height="26" rx="4" fill="#3fb950"/><text x="69" y="47" text-anchor="middle" fill="#0d1117" font-weight="700">2</text>
+        <rect x="82" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="106" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="130" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="154" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="178" y="30" width="22" height="26" rx="4" fill="#3fb950"/><text x="189" y="47" text-anchor="middle" fill="#0d1117" font-weight="700">8</text>
+        <rect x="202" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="226" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="250" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="274" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="298" y="30" width="22" height="26" rx="4" fill="#3fb950"/><text x="309" y="47" text-anchor="middle" fill="#0d1117" font-weight="700">14</text>
+        <rect x="322" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="346" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="370" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="394" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="418" y="30" width="22" height="26" rx="4" fill="#3fb950"/><text x="429" y="47" text-anchor="middle" fill="#0d1117" font-weight="700">20</text>
+        <rect x="442" y="30" width="22" height="26" rx="4" fill="#39c5cf" opacity=".45"/>
+        <rect x="466" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="490" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="514" y="30" width="22" height="26" rx="4" fill="#39c5cf" opacity=".45"/>
+        <rect x="538" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="562" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="586" y="30" width="22" height="26" rx="4" fill="#39c5cf" opacity=".45"/>
+        <rect x="610" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="634" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="658" y="30" width="22" height="26" rx="4" fill="#39c5cf" opacity=".45"/>
+        <rect x="682" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="706" y="30" width="22" height="26" rx="4" fill="#39c5cf" opacity=".45"/>
+        <rect x="730" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="754" y="30" width="22" height="26" rx="4" fill="#39c5cf" opacity=".45"/>
+        <rect x="778" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="802" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="826" y="30" width="22" height="26" rx="4" fill="#39c5cf" opacity=".45"/>
+        <rect x="850" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="874" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="898" y="30" width="22" height="26" rx="4" fill="#3fb950" opacity=".35"/>
+        <rect x="922" y="30" width="22" height="26" rx="4" fill="#e3b341" opacity=".5"/><text x="933" y="47" text-anchor="middle" fill="#0d1117" font-size="10">草</text>
+      </g>
+      <text x="10" y="85" fill="#58a6ff" font-size="13" font-weight="700">GLM-5.3-Flash · 45 层</text>
+      <g font-size="11">
+        <!-- 45 blocks: full attn at 3,7,11,...43 -->
+        <rect x="10" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="30.4" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="50.8" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="71.2" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/><text x="81" y="112" text-anchor="middle" fill="#0d1117" font-size="9" font-weight="700">3</text>
+        <rect x="91.6" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="112" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="132.4" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="152.8" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="173.2" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="193.6" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="214" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="234.4" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="254.8" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="275.2" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="295.6" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="316" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="336.4" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="356.8" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="377.2" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="397.6" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="418" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="438.4" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="458.8" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="479.2" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="499.6" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="520" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="540.4" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="560.8" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="581.2" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="601.6" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="622" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="642.4" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="662.8" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="683.2" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="703.6" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="724" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="744.4" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="764.8" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="785.2" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="805.6" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/>
+        <rect x="826" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="846.4" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="866.8" y="95" width="20.4" height="26" rx="4" fill="#39c5cf" opacity=".55"/>
+        <rect x="887.2" y="95" width="20.4" height="26" rx="4" fill="#58a6ff"/><text x="897" y="112" text-anchor="middle" fill="#0d1117" font-size="9" font-weight="700">43</text>
+        <rect x="907.6" y="95" width="20.4" height="26" rx="4" fill="#e3b341" opacity=".5"/><text x="918" y="112" text-anchor="middle" fill="#0d1117" font-size="9">MTP</text>
+      </g>
+      <g font-size="11.5" fill="#9aa7b8">
+        <text x="10" y="145">■ 亮绿 = 存源 KV 的层(4)　■ 紫 = engram 层(1,14)　■ 青 = DSA 索引/稀疏层　■ 暗绿 = 压缩 KV/滑窗层　■ 黄 = 草稿层　｜　■ 蓝 = GLM 全注意力层(11)　■ 淡青 = 线性注意力层(34)</text>
+      </g>
+    </svg>
+    <div class="cap">图 4-1 · 两模型的层类型分布（按 config 字段绘制，比例示意）</div>
+  </div>
+</section>
+
+<!-- ============ KV ============ -->
+<span class="toc-anchor" id="kv"></span>
+<section>
+  <h2><span class="no">§5</span>"为什么 KV 差这么多"：三层剥洋葱</h2>
+  <p class="sub">把一句"DS 用 2G 就 1.99×、GLM 6G 才 2.13×"拆成三个独立可验证的原因。</p>
+
+  <h3>5.1 第一层：每 token 成本差 2.4 倍（架构决定，谁也改不了）</h3>
+  <table>
+    <tr><th>栈</th><th class="num">KV 钉值</th><th class="num">池 token 容量</th><th class="num">每 token</th><th>来源（日志原话）</th></tr>
+    <tr><td class="th-ds">DS4.1 EXL3</td><td class="num">2.0 GiB/rank</td><td class="num">597,614</td><td class="num"><b class="g">3,593 B</b></td><td class="logline">"Initial free memory 109.4 GiB, <b>reserved 2.0 GiB</b> memory for KV Cache"</td></tr>
+    <tr><td class="th-nv">GLM NVFP4</td><td class="num">6.0 GiB/rank</td><td class="num">746,907</td><td class="num"><b class="b">8,624 B</b></td><td class="logline">"Initial free memory 106.42 GiB, <b>reserved 6.0 GiB</b> …"</td></tr>
+    <tr><td class="th-exl3">GLM EXL3 B'</td><td class="num">~12 GiB 级（自动）</td><td class="num">679,285</td><td class="num">~19 KiB<sup>*</sup></td><td class="logline">"GPU KV cache size: 679,285 tokens … 1.51x"（池为 util 画像，口径见 5.3）</td></tr>
+  </table>
+  <p>
+    §4 已经解释了 3.5 KiB vs 8.4 KiB 的出身。<sup>*</sup>EXL3 栈的 ~19 KiB 里混了记账口径问题，下一层讲。
+    注意一个反直觉事实：<b class="hl">GLM NVFP4 的池（746,907）反而比 EXL3 栈（679,285）大</b>——同模型、更小的钉值、更多的 token，这就是换栈直接送的记忆容量。
+  </p>
+
+  <h3>5.2 第二层：分母（max_model_len）在捣乱</h3>
+  <table>
+    <tr><th>如果统一用同一个分母算……</th><th class="num">@300k</th><th class="num">@350k</th><th class="num">@450k</th></tr>
+    <tr><td class="th-ds">DS4.1（597,614 tok）</td><td class="num"><b>1.99×</b>（实际口径）</td><td class="num">1.71×</td><td class="num">1.33×</td></tr>
+    <tr><td class="th-nv">GLM NVFP4（746,907 tok）</td><td class="num">2.49×</td><td class="num"><b>2.13×</b>（实际口径）</td><td class="num">1.66×</td></tr>
+    <tr><td class="th-exl3">GLM EXL3 B'（679,285 tok）</td><td class="num">2.26×</td><td class="num">1.94×</td><td class="num"><b>1.51×</b>（实际口径）</td></tr>
+  </table>
+  <p>
+    统一分母后排序完全变了：<b class="b">NVFP4 池子其实一直是最大的</b>（746k tokens）；DS4.1 池子最小但"看起来比值高"，因为它只开 300k 窗口。
+    选窗口大小是产品决策（GLM 当前 350k 是 UMA 内存下 500k 校验过不去的妥协值；DS4.1 官方支持 1M 位姿，kit 里选了 300k）。
+  </p>
+
+  <h3>5.3 第三层：两套 fork 的"记账口径"不同（同模型对照实验）</h3>
+  <p>
+    最硬的证据来自 <b class="hl">GLM EXL3 B' vs GLM NVFP4 的同模型对照</b>：同一个 GLM-5.3-Flash，
+    Mia fork 画了 ~12 GiB 级的池装 679k tokens，b12x fork 钉 6 GiB 就装下 746k tokens。差别在于：
+  </p>
+  <table>
+    <tr><th>记账项</th><th class="th-exl3">Mia EXL3 fork</th><th class="th-nv">b12x fork</th></tr>
+    <tr><td>KV 钉值覆盖范围</td><td>画像池里含 mamba 状态池 + 草稿状态 + 对齐浪费（一并计入"KV"）</td><td>钉值主要覆盖注意力 KV；mamba/线性状态池另行分配（日志另有 "attention page ≥ mamba page" 对齐过程）</td></tr>
+    <tr><td>块/页粒度</td><td class="num">3584 token 大块</td><td class="num">256 基块 → 4608 对齐页</td></tr>
+    <tr><td>大块的实际代价（EXL3 栈日志自曝）</td><td colspan="2" class="logline">"<b>cached-conversation capacity at this alignment ≈ 57,344 tokens</b> = 16 segments" —— 3584 大块 + 哈希对齐下，prefix cache 的<b>密集可用容量只有 5.7 万 token</b>，而池子名义上有 67.9 万。这就是 admission-evicts-all 悬崖的数字根源</td></tr>
+  </table>
+  <p>
+    结论：<b class="c">跨 fork 比"每 GiB 多少 token"没有意义</b>，要比就比终态指标——池 token 容量、并发比、prefix 保留率（94% vs 密集 57k）、实测悬崖行为。
+    这些终态指标上 NVFP4 栈全面占优（§6）。
+  </p>
+  <div class="note">
+    <b>把三层合起来回答你的问题</b>
+    "为什么 KV 差这么多"＝①DS4.1 架构每 token 便宜 2.4 倍（4 层源 KV + 稀疏读取 + 190G 外挂 engram 表 vs GLM 11 层全注意力 latent + 页对齐税）；
+    ②各家 max_model_len 分母不同（300k/350k/450k）；③两套 vLLM fork 对"KV 池"的记账口径不同（同模型 12G→679k vs 6G→747k 的对照直接证明）。
+    三个都不是"谁内存管理差"，而是<b>架构与工程路线的真实差异</b>。
+  </div>
+</section>
+
+<!-- ============ PERF ============ -->
+<span class="toc-anchor" id="perf"></span>
+<section>
+  <h2><span class="no">§6</span>性能实测：谁快、为什么快</h2>
+  <p class="sub">三轮基准：GLM EXL3 B'（20260919）、GLM NVFP4（20260921b）、DS4.1 EXL3（20260917）。同机同协议。</p>
+  <table>
+    <tr><th>指标</th><th class="th-exl3">GLM · Mia EXL3 B'</th><th class="th-nv">GLM · eugr NVFP4</th><th class="th-ds">DS4.1 · Mia EXL3</th><th>解读</th></tr>
+    <tr class="hlrow"><td>冷 prefill 8k→256k（tok/s，平坦度）</td><td class="num">1303/1366/1336/1310/1243</td><td class="num"><b>1615/1720/1760/1749/1716</b></td><td class="num">915/631/<b class="r">32k 起中止</b></td><td>NVFP4 +25~38%；DS 输在 EXL3 反量化带宽 + 内存护栏</td></tr>
+    <tr><td>decode · structured c1（tok/s）</td><td class="num"><b>72.4</b>（DFlash2 k=7，accept 6.9）</td><td class="num">54.8（MTP k=5）</td><td class="num">41.9（dspark k=3，accept 2.08）</td><td>单流 decode 看<b>投机解码接受率</b>：k=7×6.9 无敌</td></tr>
+    <tr><td>decode · prose c1（tok/s）</td><td class="num"><b>31.5</b></td><td class="num">29.8</td><td class="num">31.3</td><td>三者打平（~30 是这类 MoE 在 2×GB10 的"自然解码"水位）</td></tr>
+    <tr><td>并发 c4 structured（agg / 单流，tok/s）</td><td class="num"><b>179.9</b> / 46.8</td><td class="num">133.7 / —</td><td class="num">60.3 / 15.4</td><td>EXL3 栈并发王；DS 并发只有 GLM 的 1/3</td></tr>
+    <tr class="hlrow"><td>agent solo TTFT p50（→176k 上下文）</td><td class="num">2.5–3.6 s</td><td class="num"><b>1.51 s</b>（max 6.8）</td><td class="num">—</td><td>prefill 优势的直接兑现</td></tr>
+    <tr class="hlrow"><td>sibling 悬崖场景（100k 大请求插入后）</td><td class="num"><b class="r">155–160 s/步，cached=0</b></td><td class="num"><b class="g">p50 1.84 s</b>，prefix 保留 94%</td><td class="num">—</td><td>EXL3 栈 57k 密集 prefix 容量的必然后果；NVFP4 悬崖消失</td></tr>
+    <tr><td>质量 · menu47</td><td class="num">39/47</td><td class="num">全字段提取（未算分）</td><td class="num">38/47</td><td>NVFP4 质量未见塌（vision 6/6 thinking-on 兜底）</td></tr>
+    <tr><td>质量 · vision</td><td class="num">5/6</td><td class="num">0/6（空格剥离怪癖）/ <b>6/6</b>（on）</td><td class="num">6/6</td><td>各自有已知怪癖，均有绕行</td></tr>
+  </table>
+  <div class="svgbox">
+    <svg viewBox="0 0 960 240" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <text x="10" y="20" fill="#e6edf3" font-size="13" font-weight="700">冷 prefill 吞吐（tok/s，8k/16k/64k/128k/256k 阶梯）</text>
+      <g font-size="11" fill="#9aa7b8">
+        <text x="150" y="44">DS4.1 EXL3（32k 中止）</text>
+        <rect x="150" y="50" width="330" height="14" rx="4" fill="#3fb950" opacity=".85"/>
+        <text x="486" y="62" fill="#3fb950">915 → 631 → ✕</text>
+        <text x="150" y="84">GLM EXL3 B'</text>
+        <rect x="150" y="90" width="470" height="14" rx="4" fill="#f0883e"/>
+        <text x="626" y="102" fill="#f0883e">1243–1366</text>
+        <text x="150" y="124">GLM NVFP4（当前）</text>
+        <rect x="150" y="130" width="605" height="14" rx="4" fill="#58a6ff"/>
+        <text x="761" y="142" fill="#58a6ff">1615–1760</text>
+      </g>
+      <text x="10" y="175" fill="#e6edf3" font-size="13" font-weight="700">单流 decode（tok/s，structured）</text>
+      <g font-size="11" fill="#9aa7b8">
+        <text x="150" y="199">DS4.1</text><rect x="230" y="185" width="184" height="14" rx="4" fill="#3fb950" opacity=".85"/><text x="420" y="197" fill="#3fb950">41.9</text>
+        <text x="150" y="224">NVFP4</text><rect x="230" y="210" width="240" height="14" rx="4" fill="#58a6ff"/><text x="476" y="222" fill="#58a6ff">54.8</text>
+        <text x="560" y="224">EXL3</text><rect x="610" y="210" width="318" height="14" rx="4" fill="#f0883e"/><text x="700" y="222" fill="#f0883e">72.4</text>
+      </g>
+    </svg>
+    <div class="cap">图 6-1 · prefill 与 decode 的"跷跷板"：NVFP4 赢 prefill，EXL3+DFlash2 赢 decode</div>
+  </div>
+  <div class="note good">
+    <b>为什么 agent 阶梯是决定性门禁（当时的选型逻辑）</b>
+    agent/relay 型负载（dsh）每步都要带几十万上下文重进引擎——TTFT 和 prefix 保留率决定生死。
+    EXL3 栈在这个场景每步 155 秒（等于不可用），NVFP4 栈 1.84 秒。这就是"decode 慢 24% 但整体体验更好"的原因：dsh 型任务的瓶颈根本不在 decode。
+  </div>
+</section>
+
+<!-- ============ DS41 ============ -->
+<span class="toc-anchor" id="ds41"></span>
+<section>
+  <h2><span class="no">§7</span>DS-V4.1-Flash 达标评估：三条硬指标逐项过</h2>
+  <p class="sub">你的需求：① 上下文 ≥300k；② KV 比 &gt;2；③ 单流 TPS &gt;30。以 9/17 窗口的 Mia EXL3 部署为基线。</p>
+  <div class="verdict">
+    <div class="vcard pass">
+      <div class="req">① 上下文窗口 ≥ 300k</div>
+      <div class="status">✓ 已达标</div>
+      <div class="detail">当时 max_model_len=300000 正常服务；模型官方 max_position_embeddings=1,048,576（yarn 16×），窗口上限不是模型问题，是内存问题。</div>
+    </div>
+    <div class="vcard near">
+      <div class="req">② KV 比 &gt; 2</div>
+      <div class="status">△ 1.99×，差 0.5% 一个参数就过</div>
+      <div class="detail">597,614 tokens ÷ 300k = 1.99×。把 <code>KV_CACHE_MEMORY_BYTES</code> 从 2 GiB 提到 <b>2.1 GiB（2.06×）</b>或 <b>3 GiB（2.98×）</b>即可。预算：boot 后 MemAvailable 3.95 GiB，单提 KV 会挤占 prefill 余量——建议同步 util 0.84→0.86（+2.4 GiB）。</div>
+    </div>
+    <div class="vcard pass">
+      <div class="req">③ 单流 TPS &gt; 30</div>
+      <div class="status">✓ 已达标</div>
+      <div class="detail">structured c1 = <b>41.9 tok/s</b>（accept 2.08/步）；prose c1 = <b>31.3 tok/s</b>。结构化富余充足，散文体贴线过。</div>
+    </div>
+  </div>
+
+  <h3>7.1 但"达标"≠"追平 GLM 当前体验"——两道结构性坎</h3>
+  <table>
+    <tr><th>坎</th><th>证据</th><th>性质</th></tr>
+    <tr><td><b class="r">长 prefill 内存悬崖</b></td><td>阶梯 32k 起 MemAvailable 跌到 795 MB 触发保护中止；仅 8k/16k 有读数（915/631）</td><td>结构性：EXL3 反量化缓冲 + 190G engram 表按需换页，300k 全量 prefill 的内存峰值远超 GLM 栈（MNBT 已只有 1536）。护栏旋钮（EMPTY_CACHE 系列）只能缓解</td></tr>
+    <tr><td><b class="r">并发吞吐 1/3</b></td><td>c4 aggregate 60.3 vs GLM EXL3 179.9 / NVFP4 133.7 tok/s</td><td>dspark k=3 accept 2.08 太浅 + 603 池容量限制并发驻留；模型/量化路线决定</td></tr>
+  </table>
+  <p class="dim">（质量面无坎：menu 38/47 与 GLM 39/47 同档；vision 6/6。）</p>
+
+  <h3>7.2 三条升级路径（按性价比排序）</h3>
+  <table>
+    <tr><th style="width:24%">路径</th><th>做什么</th><th>预期</th><th>成本/风险</th></tr>
+    <tr>
+      <td><b class="g">A. 调参重启 Mia 栈</b>（达标最快）</td>
+      <td><code>KV_CACHE_MEMORY_BYTES</code> 2→3 GiB；<code>GPU_MEM_UTIL</code> 0.84→0.86；MNBT 1536→1280；EMPTY_CACHE 钩子保持。<b class="c">2026-09-18 社区增强配方（coolbho3k，基于本 kit）</b>：headless 下解锁 2G 显示保留 RAM 给 CUDA + 3.0bpw 专家（仅专家量化）+ <b>DCP2/FP4 KV——1.75G 装 3.1M KV tokens</b> + 量化 drafter（accept −1%）——实测 <b>1M ctx、6 路 500k 并发、vision 保留</b></td>
+      <td>三条硬指标全绿（KV 2.98×）；长 prefill 悬崖缓解但不根治；<b class="g">BIOS 升级后每节点再多 ~1.9 GiB 余量，3 GiB KV 的预算更从容</b></td>
+      <td>改 env 重启一次；权重双端就位（head 在本地，worker 需从 x570 拉回 385G 或仅 model 目录 ~192G）</td>
+    </tr>
+    <tr>
+      <td><b class="b">B. DS 上 B12X 栈（体验对齐的正路）</b></td>
+      <td>eugr 仓库<b>现成 recipe</b>：<code>recipes/deepseek-v4-flash-0731.yaml</code>（B12X 栈 + dspark k=5 + MNBT 8192 + DSA 稀疏索引）。<b class="g">2026-09-21 新事实：NVIDIA 官方已放出 <code>nvidia/DeepSeek-V4-Flash-0731-NVFP4</code>（ModelOpt 量化，163.5 GiB → <b>81.7 GiB/节点</b>，比现役 GLM 栈还轻 ~6 GiB）</b>，另有同代 <code>DeepSeek-V4-Flash-NVFP4</code>（156.7 GiB）</td>
+      <td>B12X 的激活足迹/prefill 优势直接迁移给 DS 系；官方 NVFP4 量化质量有背书；0731 是原生产基线（dsh TTFT 1.4–2.4 s 稳定记录）；权重更轻 → KV 余量更多</td>
+      <td><b>是 V4-Flash-0731 不是 V4.1</b>（上一代）；163.5G 走代理下载+双端分发（~2h 量级）；质量画像要重跑 menu/vision/agent 套件</td>
+    </tr>
+    <tr>
+      <td><b class="p">C. V4.1 的 NVFP4 checkpoint</b>（已出，但装不下）</td>
+      <td>NVIDIA 2026-09-16 发布 <code>nvidia/DeepSeek-V4.1-Flash-NVFP4</code>（开放下载）——但实测文件清单 <b class="r">总量 491.1 GiB</b>：主模型 322G（552B 骨干 NVFP4/FP8 混合）+ <b>engram 表 189G 仍 bf16</b>（嵌入表不做 FP4）</td>
+      <td>TP=2 摊到每节点 ~245 GiB，而锅只有 121.53 GiB——<b class="r">主模型一项（161G/节点）就超锅 33%，物理装不下</b>，任何加载技巧都救不了</td>
+      <td>反向印证：Mia 的 EXL3 2.9bpw（主模型 ~195G）是唯一塞进 2×GB10 的全专家 V4.1 形态，engram 94.6G/节点只能 mmap 冷页按需换——正是 §4.2 长 prefill 悬崖的根源。官方包之外的社区路线见下方 D</td>
+    </tr>
+    <tr>
+      <td><b class="c">D. V4.1 社区路线</b>（2026-09-21 深夜复核，<b>有实质进展</b>）</td>
+      <td>① <b>NVMe engram 卸载已被证明可行</b>：0xBakeer 单 Spark 自研运行时（非 vLLM，Docker 部署）把 203G engram 放 NVMe 确定性寻址查表；sayyidfareed K154 打包（289.2G）以 <b>CB3 3bit 专家竞技场 89G 常驻 + K154/384 专家剪枝</b>塞进单台 128G Spark。② <b>EngramQ4</b>：satgeze 双 SM120 方案（242G，EXL3-2.0bpw + engram Q4，vLLM 线路，1M ctx + DSpark 前缀缓存修复）。③ vLLM 官方 0.30+ 已合入 deepseek_v41（PR #56228，含 engram CPU offload——但对 GB10 UMA 无效，同锅）</td>
+      <td>V4.1 从"物理装不下"推进为"剪枝/低 bit + NVMe engram 可装"。单 Spark K154 实测：<b>512K ctx 5/5 检索、暖解码 27.8 tok/s、TTFT 1.32s、HumanEval 91.5%</b>、512K prefill 期间最低余量 7.09G。我们两台的条件下 K154 可直接跑（甚至有余量保留更多专家），或走 2.0bpw+EngramQ4 双节点线路</td>
+      <td><b class="r">代价清单</b>：K154 剪枝只验证过编码/推理负载（无 vs 未剪枝对照，官方卡片明示"非通用量化"）；运行时 max_seqs=1 且单节点 only；512K 深处解码仅 5.7 tok/s；prefill 148 tok/s（比 GLM 栈慢一个量级）；2.0bpw/abliterated 变体质量未过我们的 menu47/vision/agent 套件</td>
+    </tr>
+  </table>
+  <div class="note warn">
+    <b>常见误解澄清："把 engram 全放 NVMe 就可以了"？——必要但不充分</b>
+    engram（189-203G）只是次要矛盾。官方 NVFP4 包的<b>主模型 322G → 161G/节点</b>，而每锅常驻预算只有 ~103-105G
+    （121.53 − OS ~2.5 − 激活/图 ~8-10 − KV ~6）——主模型一项就超预算 50%+，engram 挪到哪儿都救不了它。
+    正确公式是"主模型瘦身 + engram 出锅"两件事一起做：主模型总量 ≤ ~210G（EXL3 2.9bpw 级，mia 已证 195G 可行）、
+    或 2.0bpw（~150G，余量舒服）、或剪枝（K154 ~100G，单锅都够）。
+    还有一个隐蔽的坑：9/17 的 mia 窗口实际上已经"顺便"把 engram 冷页在 NVMe 上跑过——死于 32k+ prefill 的换页风暴；
+    0xBakeer 能在单 Spark 跑通 512K，靠的是<b>专门工程化的确定性寻址 NVMe 查表路径</b>，不是碰运气的页面缓存——"放 NVMe"和"为 NVMe 而设计"是两回事。
+    顺带：DS 的 KV 每 token 仅 3.5 KiB，主模型瘦下来后随手给 10G KV 就是 ~300 万 tokens（10×@300k）——KV 从来不是 V4.1 的瓶颈。
+  </div>
+  <div class="note">
+    <b>推荐</b>
+    如果目的是"验证 DS4.1 能不能满足基本需求"→ 走 A，一次重启拿三绿，半天的活。
+    如果目的是"DS 获得与 GLM 当前同级的 agent/长上下文体验"→ 走 B（0731+B12X），这正是当前生产栈的同款地基；
+    V4.1 本体要等 C。三条路都不冲突，A 的参数改动可以随时回滚。
+  </div>
+  <h3>7.3 一个容易忽略的对照：为什么 GLM 换栈就"白拿"了那么多</h3>
+  <p>
+    GLM 从 Mia EXL3 换到 eugr NVFP4，池容量 +10%（679k→747k）、KV 比 1.51→2.13、prefill +25~38%、悬崖消失，代价只是 decode −5~26% 与两个服务面怪癖（都已修复或绕行）。
+    DS4.1 若有同款换栈机会（路径 C），预期收益同量级——<b class="hl">因为收益来自栈（FP4 直算 + 瘦足迹 + 小块 prefix cache），不来自模型</b>。
+    这也是"分析思路验证"的结论：把栈收益和模型收益分开记账后，DS4.1 的差距全部落在"没有 NVFP4 checkpoint"这一件事上。
+  </p>
+</section>
+
+<!-- ============ EVIDENCE ============ -->
+<span class="toc-anchor" id="evidence"></span>
+<section>
+  <h2><span class="no">§8</span>证据附录：每个关键数字的出处</h2>
+  <p class="sub">全部可复现；日志在主机/仓库原位。</p>
+  <table>
+    <tr><th>数字</th><th>出处</th></tr>
+    <tr><td class="num">DS4.1：2.0 GiB 钉值 / 597,614 tok / 1.99×</td><td><code>execution/ds41-eval/results/20260917T152417Z/ds41-head.log</code>：<br><span class="logline">"Initial free memory 109.4 GiB, <b>reserved 2.0 GiB</b> memory for KV Cache …" → "GPU KV cache size: <b>597,614</b> tokens, Maximum concurrency for 300,000 … <b>1.99x</b>"</span></td></tr>
+    <tr><td class="num">GLM NVFP4：6.0 GiB / 746,907 tok / 2.13×</td><td>gb10 <code>~/nvfp4-launch.log</code>（在役栈）：<br><span class="logline">"Initial free memory 106.42 GiB, <b>reserved 6.0 GiB</b> …" → "GPU KV cache size: <b>746,907</b> tokens … <b>2.13x</b>"；另有 "attention block size to 4608 / Padding mamba page size by 2.86%"</span></td></tr>
+    <tr><td class="num">GLM EXL3 B'：679,285 tok / 1.51× / 密集 prefix 57,344</td><td><code>docker logs glm53-exl3-head</code>（回滚容器）：<br><span class="logline">"GPU KV cache size: <b>679,285</b> tokens … <b>1.51x</b>"；"[glm53-kv-capacity-log] … cached-conversation capacity ≈ <b>57,344</b> tokens"</span></td></tr>
+    <tr><td>架构参数（两模型）</td><td>权重包 config.json：GLM <code>/tmp/hf-nvfp4/hub/models--local-inference-lab--GLM-5.3-Flash-NVFP4-Spark/…/config.json</code>（text_config：45 层 / full_attn_layers 11 个 / kv_lora 512 / 288 专家）；DS <code>~/dsv41-eval/…/model/config.json</code>（text_config：40 层 / kv_source [2,8,14,20] / index_topk 512 / sliding_window 128 / engram 384M×256×2）</td></tr>
+    <tr><td>每 token KV 推导</td><td>2,147,483,648 ÷ 597,614 = <b>3,593 B</b>；6,442,450,944 ÷ 746,907 = <b>8,624 B</b>（初等算术，可手验）</td></tr>
+    <tr><td>性能数字</td><td>GLM NVFP4：<code>execution/glm53-eval/results/nvfp4-20260921b/</code> + <code>agentladder-nvfp4/</code>；GLM EXL3：<code>results/20260919T165900Z/</code>；DS4.1：<code>execution/ds41-eval/results/20260917T152417Z/summary.json</code></td></tr>
+    <tr><td>eugr DS recipe 存在性</td><td>gb10 <code>~/glm53-nvfp4-eval/spark-vllm-docker/recipes/deepseek-v4-flash-0731.yaml</code>（dspark k=5 / MNBT 8192 / 官方权重）</td></tr>
+    <tr><td>可见内存 / BIOS 收益 / UMA 记账</td><td>升级前容器内 <code>torch.cuda.get_device_properties(0).total_memory = 122502 MiB</code>（=119.63 GiB）；<b class="g">2026-09-21 BIOS 01.53.05.01 后双节点 MemTotal = 121.53 GiB（+1.9 GiB，/proc/meminfo 实测）</b>；nvtop 只计 cudaMalloc（22.99 GiB）而进程 RssFile 81.4G 走 mmap——"显存显示不对"的完整解释</td></tr>
+    <tr><td>DS NVFP4 仓库体积（§7 路径 B/C/D）</td><td>HF API <code>?blobs=true</code> 逐文件累计（2026-09-21，经 192.168.88.2 代理）：V4.1-Flash-NVFP4 = <b>491.1 GiB</b>（48 shard，其中 shard 47/48 各 94.56G 为 engram）；V4-Flash-0731-NVFP4 = <b>163.5 GiB</b>；V4-Flash-NVFP4 = 156.7 GiB；社区梯队：sayyidfareed K154 <b>289.2</b> / satgeze 2.0bpw+EngramQ4 <b>242.0</b> / diffbot 2.0bpw 333.5 / INCModel3 MXFP4 383.9 / LibertAIDAI E2M1-engram 399.9 / lvkaokao 420.6 GiB</td></tr>
+    <tr><td>V4.1 单 Spark 运行时实测（§7 路径 D）</td><td>sayyidfareed 模型卡 + 运行时仓库（github.com/sayyidfareed/deepseek-v4.1-flash-next-dgx-spark-512k v1.0.0，基于 0xBakeer 引擎 pin 8b68fdd）：512K 验证 524,337 tok、5/5 needle、暖解码 27.79 tok/s 中位、TTFT 1.32s、HumanEval 150/164、512K prefill 147.69 tok/s、深解码 5.69 tok/s、min Avail 7.09 GiB</td></tr>
+  </table>
+  <h3>本文分析思路的自检（验证链）</h3>
+  <p>
+    ① 先用日志钉死"池字节数→token 容量"两个端点，再做除法得每 token 成本（避免拿口径不一的"KV 比"直接比大小）；
+    ② 用<b>同模型换栈对照</b>（GLM EXL3 vs NVFP4）分离"栈收益"与"模型收益"；
+    ③ 用 config.json 逐字段解释每 token 成本的架构出身（4 层源 KV vs 11 层全注意力；engram 外挂 vs 自包含）；
+    ④ 所有推论回贴日志行（如 57,344 密集容量 ↔ 实测 155s/步悬崖）。
+    已知局限：EXL3 栈 ~12 GiB 池是画像值非钉值，其"每 token ~19 KiB"只作量级参考；engram 换页导致长 prefill 崩溃是<b>时间相关+内存记账佐证的推断</b>，未做逐页归因实验。
+  </p>
+</section>
+
+<footer>
+  <div class="wrap" style="padding:0 24px">
+    GB10-DS workspace · 生成于 2026-09-21 · 数据窗口：DS4.1 20260917T152417Z / GLM EXL3 20260919T165900Z / GLM NVFP4 20260921b ·
+    当前在役：eugr B12X/NVFP4 @ gb10:8890（GLM-5.3-Flash-EXL3, 350k ctx）·
+    2026-09-21 晚 BIOS 00.53.02.03→01.53.05.01（双节点验证 +1.9 GiB/节点 → 121.53 GiB）· NVFP4 仓库体积核实 2026-09-21（V4.1 491G 装不下 / 0731 163.5G 可行）<br>
+    本页为科普/决策辅助，不改变任何主机状态；工作底稿见 <code>planning/02-working/2026-09-20-spark-vllm-docker-b12x-nvfp4.md</code>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

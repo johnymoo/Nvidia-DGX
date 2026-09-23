@@ -1,0 +1,179 @@
+{
+  "phase": "prose-c1",
+  "health_code": 200,
+  "health_body": "",
+  "runs": [
+    {
+      "http": 200,
+      "ttft_s": 0.19627416699999997,
+      "wall_s": 7.177551542,
+      "decode_s": 6.9812773749999995,
+      "tok_s": 28.504812129742948,
+      "delivered_tok_s": 27.86465535352613,
+      "completion_tokens": 200,
+      "prompt_tokens": 39,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The person wants depth and thoroughness, so I should write a comprehensive explanation. Let me think about what a truly thorough explanation of hash maps would cover:\n\n**Core concepts to cover:**\n\n1. **What is a hash map?**",
+      "text": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The person wants depth and thoroughness, so I should write a comprehensive explanation. Let me think about what a truly thorough explanation of hash maps would cover:\n\n**Core concepts to cover:**\n\n1. **What is a hash map?** - The fundamental purpose: mapping keys to values with fast lookup. The problem it solves: arrays give O(1) access by index, but what if we want to look up by arbitrary keys like strings?\n\n2. **Hash functions** - The heart of the whole thing:\n   - What a hash function does: takes arbitrary input, produces a fixed-size output (typically an integer)\n   - Properties of good hash functions: deterministic, uniform distribution, fast to compute, avalanche effect\n   - Examples: for integers, identity or modulo; for strings, polynomial rolling",
+      "text_len": 942,
+      "usage": {
+        "prompt_tokens": 39,
+        "total_tokens": 239,
+        "completion_tokens": 200,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 70,
+        "draft_tokens": 350,
+        "accepted": 129,
+        "accept_ratio": 0.3686,
+        "accepted_per_step": 1.843,
+        "pos": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.22538541700000003,
+      "wall_s": 7.887991416999999,
+      "decode_s": 7.662605999999999,
+      "tok_s": 25.9702769527756,
+      "delivered_tok_s": 25.354997163024933,
+      "completion_tokens": 200,
+      "prompt_tokens": 39,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "The user wants a detailed, thorough explanation of how a hash map works, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The person wants depth and thoroughness explicitly stated. This is a great opportunity to write a comprehensive technical explanation. Let me think about what a truly thorough explanation of hash maps covers:\n\n**Core conc",
+      "text": "The user wants a detailed, thorough explanation of how a hash map works, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The person wants depth and thoroughness explicitly stated. This is a great opportunity to write a comprehensive technical explanation. Let me think about what a truly thorough explanation of hash maps covers:\n\n**Core concepts to cover:**\n\n1. **What is a hash map?** - The fundamental problem it solves: mapping keys to values with fast lookup. Contrast with arrays (index-based access) and how we get \"index-like\" access for arbitrary keys.\n\n2. **The hash function** - What it does, properties of a good hash function (deterministic, uniform distribution, fast), what happens with bad hash functions.\n\n3. **The underlying array and bucket structure** - How the hash maps to an index (typically `hash % capacity` or `hash & (capacity - 1)` for power",
+      "text_len": 927,
+      "usage": {
+        "prompt_tokens": 39,
+        "total_tokens": 239,
+        "completion_tokens": 200,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 72,
+        "draft_tokens": 360,
+        "accepted": 127,
+        "accept_ratio": 0.3528,
+        "accepted_per_step": 1.764,
+        "pos": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.6267545000000005,
+      "wall_s": 7.629426624999999,
+      "decode_s": 7.002672124999998,
+      "tok_s": 28.417723470096075,
+      "delivered_tok_s": 26.214289727178553,
+      "completion_tokens": 200,
+      "prompt_tokens": 39,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The person wants depth and thoroughness. Let me think about what a truly comprehensive explanation of hash maps would include:\n\n**Core concepts to cover:**\n\n1. **What is a hash map?** - The fundamental purpose: mapping keys",
+      "text": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The person wants depth and thoroughness. Let me think about what a truly comprehensive explanation of hash maps would include:\n\n**Core concepts to cover:**\n\n1. **What is a hash map?** - The fundamental purpose: mapping keys to values with efficient lookup. The problem it solves: how do we get O(1) average access to data?\n\n2. **The hash function** - How keys are converted to array indices\n   - What makes a good hash function (deterministic, uniform distribution, fast)\n   - Hash codes vs. indices (compression/mapping to bucket range)\n   - Examples: division method, multiplication method\n   - Properties: same key \u2192 same hash, avalanche effect\n\n3. **The underlying array / buckets** - The data structure at the core\n   -",
+      "text_len": 901,
+      "usage": {
+        "prompt_tokens": 39,
+        "total_tokens": 239,
+        "completion_tokens": 200,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 69,
+        "draft_tokens": 345,
+        "accepted": 130,
+        "accept_ratio": 0.3768,
+        "accepted_per_step": 1.884,
+        "pos": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "ts": 1789952141.79675,
+  "prompt": "hashmap-prose",
+  "thinking": false,
+  "temperature": 0,
+  "tok_s_median": 28.417723470096075,
+  "tok_s_min": 25.9702769527756,
+  "tok_s_max": 28.504812129742948,
+  "ttft_median_s": 0.22538541700000003,
+  "completion_tokens_median": 200.0,
+  "accept_ratio_median": 0.3686,
+  "accepted_per_step_median": 1.843,
+  "any_nan": false,
+  "coherence": {
+    "paris": {
+      "ok": true,
+      "text": "The user is asking a simple factual question: what is the capital of France? They want a one-word answer.\n\nThe answer is Paris.Paris",
+      "http": 200
+    },
+    "cmp": {
+      "ok": false,
+      "text": "The question is asking whether 9.9 is greater than 9.11.\n\nThis is a classic comparison question that trips people up. Let me think carefully.\n\n9.9 = 9.90\n9.11 = 9",
+      "http": 200
+    },
+    "sky": {
+      "ok": true,
+      "text": "The user wants one sentence about a sky-blue color. This is a simple creative writing request. I should write exactly one sentence about the color sky-blue. Let me craft something evocative and descriptive.\n\nSomething like: \"The sky-blue",
+      "http": 200
+    },
+    "nan": false
+  },
+  "coherent": false,
+  "health_code_after": 200,
+  "short_after": {
+    "http": 200,
+    "ttft_s": 0.16754429199999876,
+    "wall_s": 0.4341116249999999,
+    "decode_s": 0.2665673330000011,
+    "tok_s": 26.259781801545692,
+    "delivered_tok_s": 18.42843992026245,
+    "completion_tokens": 8,
+    "prompt_tokens": 39,
+    "finish_reason": "length",
+    "nan": false,
+    "text_head": "The user wants a detailed, thorough explanation",
+    "text": "The user wants a detailed, thorough explanation",
+    "text_len": 47,
+    "usage": {
+      "prompt_tokens": 39,
+      "total_tokens": 47,
+      "completion_tokens": 8,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    }
+  }
+}

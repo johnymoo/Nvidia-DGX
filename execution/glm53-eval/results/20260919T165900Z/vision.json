@@ -1,0 +1,1384 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-09-19T09:27:19.354494Z",
+  "services": {
+    "deepseek": {
+      "base_url": "http://192.168.88.181:8890/v1",
+      "model": "deepseek-v4-flash-0731",
+      "thinking": {
+        "off": {
+          "thinking": false
+        },
+        "on": {
+          "thinking": true,
+          "reasoning_effort": "high"
+        }
+      }
+    },
+    "qwen": {
+      "base_url": "http://192.168.88.181:8004/v1",
+      "model": "qwen3.8-27b-mtp2",
+      "thinking": {
+        "off": {
+          "enable_thinking": false
+        },
+        "on": {
+          "enable_thinking": true,
+          "reasoning_effort": "low"
+        }
+      }
+    },
+    "glm": {
+      "base_url": "http://127.0.0.1:18888/v1",
+      "model": "GLM-5.3-Flash-EXL3",
+      "thinking": {
+        "off": {
+          "enable_thinking": false
+        },
+        "on": {
+          "enable_thinking": true,
+          "reasoning_effort": "low"
+        }
+      }
+    }
+  },
+  "treatments": {
+    "off": {
+      "glm": {
+        "quality": {
+          "passed": 5,
+          "total": 6,
+          "cases": [
+            {
+              "id": "dominant_blue",
+              "expected": "blue",
+              "actual": "blue",
+              "passed": true,
+              "elapsed_s": 8.6155,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 50,
+                "total_tokens": 52,
+                "completion_tokens": 2,
+                "prompt_tokens_details": null
+              },
+              "content": "blue",
+              "reasoning": "",
+              "error": null
+            },
+            {
+              "id": "three_red_blocks",
+              "expected": "3",
+              "actual": "3",
+              "passed": true,
+              "elapsed_s": 0.8404,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 50,
+                "total_tokens": 52,
+                "completion_tokens": 2,
+                "prompt_tokens_details": null
+              },
+              "content": "3",
+              "reasoning": "",
+              "error": null
+            },
+            {
+              "id": "red_left_blue",
+              "expected": "left",
+              "actual": "theredblockisleftoftheblueblock.",
+              "passed": false,
+              "elapsed_s": 0.7036,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 56,
+                "total_tokens": 67,
+                "completion_tokens": 11,
+                "prompt_tokens_details": null
+              },
+              "content": "The red block is left of the blue block.",
+              "reasoning": "",
+              "error": null
+            },
+            {
+              "id": "green_top_left",
+              "expected": "green",
+              "actual": "green",
+              "passed": true,
+              "elapsed_s": 0.8253,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 52,
+                "total_tokens": 54,
+                "completion_tokens": 2,
+                "prompt_tokens_details": null
+              },
+              "content": "green",
+              "reasoning": "",
+              "error": null
+            },
+            {
+              "id": "middle_tallest",
+              "expected": "middle",
+              "actual": "middle",
+              "passed": true,
+              "elapsed_s": 0.8801,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 55,
+                "total_tokens": 57,
+                "completion_tokens": 2,
+                "prompt_tokens_details": null
+              },
+              "content": "Middle",
+              "reasoning": "",
+              "error": null
+            },
+            {
+              "id": "two_blue_one_red",
+              "expected": "2",
+              "actual": "2",
+              "passed": true,
+              "elapsed_s": 0.7447,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 50,
+                "total_tokens": 52,
+                "completion_tokens": 2,
+                "prompt_tokens_details": null
+              },
+              "content": "2",
+              "reasoning": "",
+              "error": null
+            }
+          ]
+        },
+        "menu": {
+          "elapsed_s": 14.7043,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1711,
+            "total_tokens": 2341,
+            "completion_tokens": 630,
+            "prompt_tokens_details": null
+          },
+          "content": "{\n  \"week_start\": \"2026-09-01\",\n  \"week_end\": \"2026-09-04\",\n  \"daily_menus\": [\n    {\n      \"date\": \"2026-09-01\",\n      \"day_of_week\": \"周一\",\n      \"breakfast\": null,\n      \"lunch_rice\": null,\n      \"lunch_main_meat\": null,\n      \"lunch_side1\": null,\n      \"lunch_side2\": null,\n      \"lunch_soup\": null,\n      \"fruit\": null,\n      \"afternoon_snack\": null\n    },\n    {\n      \"date\": \"2026-09-02\",\n      \"day_of_week\": \"周二\",\n      \"breakfast\": \"烧卖、全脂牛奶\",\n      \"lunch_rice\": \"意大利肉酱面\",\n      \"lunch_main_meat\": \"彩椒鱼片\",\n      \"lunch_side1\": \"爆炒双花\",\n      \"lunch_side2\": null,\n      \"lunch_soup\": \"菌菇鸽子汤\",\n      \"fruit\": \"柚子 / 梨\",\n      \"afternoon_snack\": \"绿豆薏仁汤\"\n    },\n    {\n      \"date\": \"2026-09-03\",\n      \"day_of_week\": \"周三\",\n      \"breakfast\": \"葱油花卷、全脂牛奶\",\n      \"lunch_rice\": \"香米米饭\",\n      \"lunch_main_meat\": \"什锦鲜菇蒸肉丸\",\n      \"lunch_side1\": \"番茄炒蛋\",\n      \"lunch_side2\": \"清炒时蔬\",\n      \"lunch_soup\": \"海带豆腐羹\",\n      \"fruit\": \"西瓜 / 苹果\",\n      \"afternoon_snack\": \"蒸饺\"\n    },\n    {\n      \"date\": \"2026-09-04\",\n      \"day_of_week\": \"周四\",\n      \"breakfast\": \"鲜肉包、全脂牛奶\",\n      \"lunch_rice\": \"芝士火腿三明治\",\n      \"lunch_main_meat\": \"西芹虾仁\",\n      \"lunch_side1\": \"彩虹色拉\",\n      \"lunch_side2\": null,\n      \"lunch_soup\": \"意式牛肉蔬菜汤\",\n      \"fruit\": \"香蕉 / 玉菇甜瓜\",\n      \"afternoon_snack\": \"杭白菜肉糜粥\"\n    },\n    {\n      \"date\": \"2026-09-05\",\n      \"day_of_week\": \"周五\",\n      \"breakfast\": \"红糖燕麦开花馒头、全脂牛奶\",\n      \"lunch_rice\": \"扬州炒饭\",\n      \"lunch_main_meat\": \"宫爆鸡丁\",\n      \"lunch_side1\": \"蒜泥空心菜\",\n      \"lunch_side2\": null,\n      \"lunch_soup\": \"冬瓜小排汤\",\n      \"fruit\": \"梨 / 西州蜜瓜\",\n      \"afternoon_snack\": \"手抓饼\"\n    }\n  ]\n}",
+          "reasoning": "",
+          "error": null,
+          "grade": {
+            "passed": 39,
+            "total": 47,
+            "checks": [
+              {
+                "field": "week_start",
+                "expected": "2026-09-01",
+                "actual": "2026-09-01",
+                "passed": true
+              },
+              {
+                "field": "week_end",
+                "expected": "2026-09-04",
+                "actual": "2026-09-04",
+                "passed": true
+              },
+              {
+                "field": "周一.day_of_week",
+                "expected": "周一",
+                "actual": "周一",
+                "passed": true
+              },
+              {
+                "field": "周一.breakfast",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_rice",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_main_meat",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_side1",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_side2",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_soup",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.fruit",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.afternoon_snack",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周二.day_of_week",
+                "expected": "周二",
+                "actual": "周二",
+                "passed": true
+              },
+              {
+                "field": "周二.breakfast",
+                "expected": "烧卖、全脂牛奶",
+                "actual": "烧卖、全脂牛奶",
+                "passed": true
+              },
+              {
+                "field": "周二.lunch_rice",
+                "expected": null,
+                "actual": "意大利肉酱面",
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_main_meat",
+                "expected": "意大利肉酱面",
+                "actual": "彩椒鱼片",
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_side1",
+                "expected": "彩椒鱼片",
+                "actual": "爆炒双花",
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_side2",
+                "expected": "爆炒双花",
+                "actual": null,
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_soup",
+                "expected": "菌菇鸽子汤",
+                "actual": "菌菇鸽子汤",
+                "passed": true
+              },
+              {
+                "field": "周二.fruit",
+                "expected": "柚子/梨",
+                "actual": "柚子 / 梨",
+                "passed": true
+              },
+              {
+                "field": "周二.afternoon_snack",
+                "expected": "绿豆薏仁汤",
+                "actual": "绿豆薏仁汤",
+                "passed": true
+              },
+              {
+                "field": "周三.day_of_week",
+                "expected": "周三",
+                "actual": "周三",
+                "passed": true
+              },
+              {
+                "field": "周三.breakfast",
+                "expected": "葱油花卷、全脂牛奶",
+                "actual": "葱油花卷、全脂牛奶",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_rice",
+                "expected": "香米米饭",
+                "actual": "香米米饭",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_main_meat",
+                "expected": "什锦鲜菇蒸肉丸",
+                "actual": "什锦鲜菇蒸肉丸",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_side1",
+                "expected": "番茄炒蛋",
+                "actual": "番茄炒蛋",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_side2",
+                "expected": "清炒时蔬",
+                "actual": "清炒时蔬",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_soup",
+                "expected": "海带豆腐羹",
+                "actual": "海带豆腐羹",
+                "passed": true
+              },
+              {
+                "field": "周三.fruit",
+                "expected": "西瓜/苹果",
+                "actual": "西瓜 / 苹果",
+                "passed": true
+              },
+              {
+                "field": "周三.afternoon_snack",
+                "expected": "蒸饺",
+                "actual": "蒸饺",
+                "passed": true
+              },
+              {
+                "field": "周四.day_of_week",
+                "expected": "周四",
+                "actual": "周四",
+                "passed": true
+              },
+              {
+                "field": "周四.breakfast",
+                "expected": "鲜肉包、全脂牛奶",
+                "actual": "鲜肉包、全脂牛奶",
+                "passed": true
+              },
+              {
+                "field": "周四.lunch_rice",
+                "expected": null,
+                "actual": "芝士火腿三明治",
+                "passed": false
+              },
+              {
+                "field": "周四.lunch_main_meat",
+                "expected": "芝士火腿三明治",
+                "actual": "西芹虾仁",
+                "passed": false
+              },
+              {
+                "field": "周四.lunch_side1",
+                "expected": "西芹虾仁",
+                "actual": "彩虹色拉",
+                "passed": false
+              },
+              {
+                "field": "周四.lunch_side2",
+                "expected": "彩虹色拉",
+                "actual": null,
+                "passed": false
+              },
+              {
+                "field": "周四.lunch_soup",
+                "expected": "意式牛肉蔬菜汤",
+                "actual": "意式牛肉蔬菜汤",
+                "passed": true
+              },
+              {
+                "field": "周四.fruit",
+                "expected": "香蕉/玉菇甜瓜",
+                "actual": "香蕉 / 玉菇甜瓜",
+                "passed": true
+              },
+              {
+                "field": "周四.afternoon_snack",
+                "expected": "杭白菜肉糜粥",
+                "actual": "杭白菜肉糜粥",
+                "passed": true
+              },
+              {
+                "field": "周五.day_of_week",
+                "expected": "周五",
+                "actual": "周五",
+                "passed": true
+              },
+              {
+                "field": "周五.breakfast",
+                "expected": "红糖燕麦开花馒头、全脂牛奶",
+                "actual": "红糖燕麦开花馒头、全脂牛奶",
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_rice",
+                "expected": "扬州炒饭",
+                "actual": "扬州炒饭",
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_main_meat",
+                "expected": "宫爆鸡丁",
+                "actual": "宫爆鸡丁",
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_side1",
+                "expected": "蒜泥空心菜",
+                "actual": "蒜泥空心菜",
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_side2",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_soup",
+                "expected": "冬瓜小排汤",
+                "actual": "冬瓜小排汤",
+                "passed": true
+              },
+              {
+                "field": "周五.fruit",
+                "expected": "梨/西州蜜瓜",
+                "actual": "梨 / 西州蜜瓜",
+                "passed": true
+              },
+              {
+                "field": "周五.afternoon_snack",
+                "expected": "手抓饼",
+                "actual": "手抓饼",
+                "passed": true
+              }
+            ],
+            "unscored_dates": [
+              "2026-09-01",
+              "2026-09-02",
+              "2026-09-03",
+              "2026-09-04",
+              "2026-09-05"
+            ]
+          },
+          "parsed": {
+            "week_start": "2026-09-01",
+            "week_end": "2026-09-04",
+            "daily_menus": [
+              {
+                "date": "2026-09-01",
+                "day_of_week": "周一",
+                "breakfast": null,
+                "lunch_rice": null,
+                "lunch_main_meat": null,
+                "lunch_side1": null,
+                "lunch_side2": null,
+                "lunch_soup": null,
+                "fruit": null,
+                "afternoon_snack": null
+              },
+              {
+                "date": "2026-09-02",
+                "day_of_week": "周二",
+                "breakfast": "烧卖、全脂牛奶",
+                "lunch_rice": "意大利肉酱面",
+                "lunch_main_meat": "彩椒鱼片",
+                "lunch_side1": "爆炒双花",
+                "lunch_side2": null,
+                "lunch_soup": "菌菇鸽子汤",
+                "fruit": "柚子 / 梨",
+                "afternoon_snack": "绿豆薏仁汤"
+              },
+              {
+                "date": "2026-09-03",
+                "day_of_week": "周三",
+                "breakfast": "葱油花卷、全脂牛奶",
+                "lunch_rice": "香米米饭",
+                "lunch_main_meat": "什锦鲜菇蒸肉丸",
+                "lunch_side1": "番茄炒蛋",
+                "lunch_side2": "清炒时蔬",
+                "lunch_soup": "海带豆腐羹",
+                "fruit": "西瓜 / 苹果",
+                "afternoon_snack": "蒸饺"
+              },
+              {
+                "date": "2026-09-04",
+                "day_of_week": "周四",
+                "breakfast": "鲜肉包、全脂牛奶",
+                "lunch_rice": "芝士火腿三明治",
+                "lunch_main_meat": "西芹虾仁",
+                "lunch_side1": "彩虹色拉",
+                "lunch_side2": null,
+                "lunch_soup": "意式牛肉蔬菜汤",
+                "fruit": "香蕉 / 玉菇甜瓜",
+                "afternoon_snack": "杭白菜肉糜粥"
+              },
+              {
+                "date": "2026-09-05",
+                "day_of_week": "周五",
+                "breakfast": "红糖燕麦开花馒头、全脂牛奶",
+                "lunch_rice": "扬州炒饭",
+                "lunch_main_meat": "宫爆鸡丁",
+                "lunch_side1": "蒜泥空心菜",
+                "lunch_side2": null,
+                "lunch_soup": "冬瓜小排汤",
+                "fruit": "梨 / 西州蜜瓜",
+                "afternoon_snack": "手抓饼"
+              }
+            ]
+          }
+        },
+        "performance": {
+          "c1": {
+            "summary": {
+              "trials": 3,
+              "fully_successful_trials": 3,
+              "median_wall_s": 7.265,
+              "median_ttft_s": 1.5061,
+              "median_output_tok_s": 36.7825,
+              "median_aggregate_tok_s": 29.0434,
+              "grounded_requests": 3,
+              "total_requests": 3
+            },
+            "trials": [
+              {
+                "concurrency": 1,
+                "wall_s": 7.0134,
+                "success": 1,
+                "errors": 0,
+                "aggregate_tok_s": 29.9427,
+                "median_ttft_s": 1.4883,
+                "median_output_tok_s": 38.4168,
+                "grounded": 1,
+                "requests": [
+                  {
+                    "elapsed_s": 6.9546,
+                    "ttft_s": 1.4883,
+                    "decode_s": 5.4664,
+                    "completion_tokens": 210,
+                    "output_tok_s": 38.4168,
+                    "prompt_tokens": 1082,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. **Blue Bar**: The blue bar is located on the far left of the image. It is the tallest of the three bars, extending from the bottom baseline up to the highest point in the image. Its color is a solid, vibrant blue.\n\n2. **Red Bar**: The red bar is positioned in the middle, between the blue and green bars. It is shorter than the blue bar but taller than the green bar. Its color is a solid, bright red.\n\n3. **Green Bar**: The green bar is on the far right of the image. It is the shortest of the three bars, reaching only about halfway up the height of the blue bar. Its color is a solid, medium green.\n\n4. **Relative Heights**: The bars decrease in height from left to right: blue is the tallest, red is of medium height, and green is the shortest.\n\n5. **Background**: All three bars are set against a plain, light gray background, with even spacing between each bar along the bottom baseline.",
+                    "reasoning": "",
+                    "error": null
+                  }
+                ]
+              },
+              {
+                "concurrency": 1,
+                "wall_s": 7.265,
+                "success": 1,
+                "errors": 0,
+                "aggregate_tok_s": 29.0434,
+                "median_ttft_s": 1.5061,
+                "median_output_tok_s": 36.7825,
+                "grounded": 1,
+                "requests": [
+                  {
+                    "elapsed_s": 7.2426,
+                    "ttft_s": 1.5061,
+                    "decode_s": 5.7364,
+                    "completion_tokens": 211,
+                    "output_tok_s": 36.7825,
+                    "prompt_tokens": 1082,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. **Blue Bar**: The blue bar is located on the far left of the image. It is the tallest of the three bars, extending from the bottom baseline up to the highest point in the image. Its color is a solid, vibrant blue.\n\n2. **Red Bar**: The red bar is positioned in the middle, between the blue and green bars. It is shorter than the blue bar but taller than the green bar. Its color is a solid, bright red.\n\n3. **Green Bar**: The green bar is on the far right. It is the shortest of the three bars, reaching only about halfway up the height of the blue bar. Its color is a solid, medium green.\n\n4. **Relative Heights**: The bars decrease in height from left to right: blue is the tallest, red is of medium height, and green is the shortest.\n\n5. **Background**: The background of the image is a plain, light gray color, providing a neutral backdrop that makes the colors of the bars stand out clearly.",
+                    "reasoning": "",
+                    "error": null
+                  }
+                ]
+              },
+              {
+                "concurrency": 1,
+                "wall_s": 9.7652,
+                "success": 1,
+                "errors": 0,
+                "aggregate_tok_s": 26.2155,
+                "median_ttft_s": 1.5128,
+                "median_output_tok_s": 31.1024,
+                "grounded": 1,
+                "requests": [
+                  {
+                    "elapsed_s": 9.7436,
+                    "ttft_s": 1.5128,
+                    "decode_s": 8.2309,
+                    "completion_tokens": 256,
+                    "output_tok_s": 31.1024,
+                    "prompt_tokens": 1082,
+                    "finish_reason": "length",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. **Blue Bar**: The blue bar is located on the far left of the image. It is the tallest of the three bars, extending from the bottom baseline up to the highest point in the image. Its color is a solid, vibrant blue.\n\n2. **Red Bar**: The red bar is positioned in the middle, between the blue and green bars. It is shorter than the blue bar but taller than the green bar. Its color is a solid, bright red.\n\n3. **Green Bar**: The green bar is on the far right of the image. It is the shortest of the three bars, reaching only about halfway up the height of the blue bar. Its color is a solid, medium green.\n\n4. **Relative Heights**: The heights of the bars decrease from left to right. The blue bar is the tallest, followed by the red bar in the middle, and the green bar is the shortest.\n\n5. **Background**: The background of the image is a plain, light gray color, providing a neutral backdrop that makes the colors of the bars stand out clearly.\n\n6. **Spacing**: The bars are evenly spaced horizontally, with a consistent gap between each bar. They all share the same bottom baseline, making it easy to compare their heights",
+                    "reasoning": "",
+                    "error": null
+                  }
+                ]
+              }
+            ]
+          },
+          "c2": {
+            "summary": {
+              "trials": 2,
+              "fully_successful_trials": 2,
+              "median_wall_s": 13.2697,
+              "median_ttft_s": 3.7557,
+              "median_output_tok_s": 27.6865,
+              "median_aggregate_tok_s": 34.599,
+              "grounded_requests": 4,
+              "total_requests": 4
+            },
+            "trials": [
+              {
+                "concurrency": 2,
+                "wall_s": 14.7255,
+                "success": 2,
+                "errors": 0,
+                "aggregate_tok_s": 32.8002,
+                "median_ttft_s": 4.1947,
+                "median_output_tok_s": 26.6931,
+                "grounded": 2,
+                "requests": [
+                  {
+                    "elapsed_s": 12.196,
+                    "ttft_s": 1.5202,
+                    "decode_s": 10.6758,
+                    "completion_tokens": 244,
+                    "output_tok_s": 22.8554,
+                    "prompt_tokens": 1082,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. **Blue Bar**: The blue bar is located on the far left of the image. It is the tallest of the three bars, extending from the bottom baseline up to the highest point in the image. Its color is a solid, vibrant blue.\n\n2. **Red Bar**: The red bar is positioned in the middle, between the blue and green bars. It is shorter than the blue bar but taller than the green bar. Its color is a solid, bright red.\n\n3. **Green Bar**: The green bar is on the far right. It is the shortest of the three bars, reaching only about halfway up the height of the blue bar. Its color is a solid, medium green.\n\n4. **Relative Heights**: The heights of the bars decrease from left to right. The blue bar is the tallest, followed by the red bar in the middle, and the green bar is the shortest.\n\n5. **Background**: The background of the image is a plain, light gray color, providing a neutral backdrop that makes the colors of the bars stand out clearly.\n\n6. **Alignment**: All three bars are aligned along the same bottom baseline, making it easy to compare their heights directly.",
+                    "reasoning": "",
+                    "error": null
+                  },
+                  {
+                    "elapsed_s": 14.6973,
+                    "ttft_s": 6.8692,
+                    "decode_s": 7.8282,
+                    "completion_tokens": 239,
+                    "output_tok_s": 30.5308,
+                    "prompt_tokens": 1082,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. **Blue Bar**: The blue bar is located on the far left of the image. It is the tallest of the three bars, extending from the bottom baseline up to the highest point in the image. Its color is a solid, vibrant blue.\n\n2. **Red Bar**: The red bar is positioned in the middle, between the blue and green bars. It is shorter than the blue bar but taller than the green bar. Its color is a solid, bright red.\n\n3. **Green Bar**: The green bar is on the far right of the image. It is the shortest of the three bars, reaching only about halfway up the height of the blue bar. Its color is a solid, medium green.\n\n4. **Relative Heights**: The bars decrease in height from left to right: blue is the tallest, red is of medium height, and green is the shortest.\n\n5. **Background**: The background of the image is a plain, light gray color, providing a neutral backdrop that makes the colors of the bars stand out clearly.\n\n6. **Alignment**: All three bars are aligned along the same bottom baseline, making it easy to compare their heights directly.",
+                    "reasoning": "",
+                    "error": null
+                  }
+                ]
+              },
+              {
+                "concurrency": 2,
+                "wall_s": 11.8139,
+                "success": 2,
+                "errors": 0,
+                "aggregate_tok_s": 36.3978,
+                "median_ttft_s": 3.3167,
+                "median_output_tok_s": 28.6799,
+                "grounded": 2,
+                "requests": [
+                  {
+                    "elapsed_s": 9.9195,
+                    "ttft_s": 1.5109,
+                    "decode_s": 8.4085,
+                    "completion_tokens": 230,
+                    "output_tok_s": 27.3531,
+                    "prompt_tokens": 1082,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. **Blue Bar**: The blue bar is located on the far left of the image. It is the tallest of the three bars, extending from the bottom baseline up to the highest point in the image. Its color is a solid, vibrant blue.\n\n2. **Red Bar**: The red bar is positioned in the middle, between the blue and green bars. It is shorter than the blue bar but taller than the green bar. Its color is a solid, bright red.\n\n3. **Green Bar**: The green bar is on the far right of the image. It is the shortest of the three bars, reaching only about halfway up the height of the blue bar. Its color is a solid, medium green.\n\n4. **Relative Heights**: The bars decrease in height from left to right: blue (tallest), red (medium), and green (shortest). All three bars share the same baseline at the bottom of the image and have equal widths.\n\n5. **Background**: The background of the image is a plain, light gray color, providing a neutral backdrop that makes the colors of the bars stand out clearly.",
+                    "reasoning": "",
+                    "error": null
+                  },
+                  {
+                    "elapsed_s": 11.7878,
+                    "ttft_s": 5.1226,
+                    "decode_s": 6.6652,
+                    "completion_tokens": 200,
+                    "output_tok_s": 30.0068,
+                    "prompt_tokens": 1082,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. **Blue Bar**: The blue bar is located on the far left of the image. It is the tallest of the three bars, extending from the bottom baseline up to the highest point in the image. Its color is a solid, vibrant blue.\n\n2. **Red Bar**: The red bar is positioned in the middle, between the blue and green bars. It is shorter than the blue bar but taller than the green bar. Its color is a solid, bright red.\n\n3. **Green Bar**: The green bar is on the far right of the image. It is the shortest of the three bars, reaching only about halfway up the height of the blue bar. Its color is a solid, medium green.\n\n4. **Relative Heights**: The bars decrease in height from left to right: blue (tallest), red (medium), and green (shortest). All three bars share the same bottom baseline and are evenly spaced horizontally against a plain, light gray background.",
+                    "reasoning": "",
+                    "error": null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "on": {
+      "glm": {
+        "quality": {
+          "passed": 6,
+          "total": 6,
+          "cases": [
+            {
+              "id": "dominant_blue",
+              "expected": "blue",
+              "actual": "blue",
+              "passed": true,
+              "elapsed_s": 0.457,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 56,
+                "total_tokens": 60,
+                "completion_tokens": 4,
+                "prompt_tokens_details": null
+              },
+              "content": "blue",
+              "reasoning": "blue",
+              "error": null
+            },
+            {
+              "id": "three_red_blocks",
+              "expected": "3",
+              "actual": "3",
+              "passed": true,
+              "elapsed_s": 0.5938,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 56,
+                "total_tokens": 64,
+                "completion_tokens": 8,
+                "prompt_tokens_details": null
+              },
+              "content": "3",
+              "reasoning": "Count: 3.",
+              "error": null
+            },
+            {
+              "id": "red_left_blue",
+              "expected": "left",
+              "actual": "left",
+              "passed": true,
+              "elapsed_s": 0.5107,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 62,
+                "total_tokens": 65,
+                "completion_tokens": 3,
+                "prompt_tokens_details": null
+              },
+              "content": "left",
+              "reasoning": "",
+              "error": null
+            },
+            {
+              "id": "green_top_left",
+              "expected": "green",
+              "actual": "green",
+              "passed": true,
+              "elapsed_s": 0.4907,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 58,
+                "total_tokens": 62,
+                "completion_tokens": 4,
+                "prompt_tokens_details": null
+              },
+              "content": "green",
+              "reasoning": "green",
+              "error": null
+            },
+            {
+              "id": "middle_tallest",
+              "expected": "middle",
+              "actual": "middle",
+              "passed": true,
+              "elapsed_s": 0.8178,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 61,
+                "total_tokens": 66,
+                "completion_tokens": 5,
+                "prompt_tokens_details": null
+              },
+              "content": "Middle",
+              "reasoning": "Middle.",
+              "error": null
+            },
+            {
+              "id": "two_blue_one_red",
+              "expected": "2",
+              "actual": "2",
+              "passed": true,
+              "elapsed_s": 1.017,
+              "finish_reason": "stop",
+              "usage": {
+                "prompt_tokens": 56,
+                "total_tokens": 60,
+                "completion_tokens": 4,
+                "prompt_tokens_details": null
+              },
+              "content": "2",
+              "reasoning": "2",
+              "error": null
+            }
+          ]
+        },
+        "menu": {
+          "elapsed_s": 17.154,
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1717,
+            "total_tokens": 2413,
+            "completion_tokens": 696,
+            "prompt_tokens_details": null
+          },
+          "content": "{\n  \"week_start\": \"2026-09-01\",\n  \"week_end\": \"2026-09-04\",\n  \"daily_menus\": [\n    {\n      \"date\": \"2026-08-31\",\n      \"day_of_week\": \"周一\",\n      \"breakfast\": null,\n      \"lunch_rice\": null,\n      \"lunch_main_meat\": null,\n      \"lunch_side1\": null,\n      \"lunch_side2\": null,\n      \"lunch_soup\": null,\n      \"fruit\": null,\n      \"afternoon_snack\": null\n    },\n    {\n      \"date\": \"2026-09-01\",\n      \"day_of_week\": \"周二\",\n      \"breakfast\": \"烧麦、全脂牛奶\",\n      \"lunch_rice\": \"意大利肉酱面\",\n      \"lunch_main_meat\": \"彩椒鱼片\",\n      \"lunch_side1\": \"爆炒双花\",\n      \"lunch_side2\": null,\n      \"lunch_soup\": \"菌菇鸽子汤\",\n      \"fruit\": \"柚子/梨\",\n      \"afternoon_snack\": \"绿豆薏仁汤\"\n    },\n    {\n      \"date\": \"2026-09-02\",\n      \"day_of_week\": \"周三\",\n      \"breakfast\": \"葱油花卷、全脂牛奶\",\n      \"lunch_rice\": \"香米饭\",\n      \"lunch_main_meat\": \"什锦鲜菇蒸肉丸\",\n      \"lunch_side1\": \"番茄炒蛋\",\n      \"lunch_side2\": \"清炒时蔬\",\n      \"lunch_soup\": \"海带豆腐羹\",\n      \"fruit\": \"西瓜/苹果\",\n      \"afternoon_snack\": \"蒸饺\"\n    },\n    {\n      \"date\": \"2026-09-03\",\n      \"day_of_week\": \"周四\",\n      \"breakfast\": \"鲜肉包、全脂牛奶\",\n      \"lunch_rice\": \"芝士火腿三明治\",\n      \"lunch_main_meat\": \"西芹虾仁\",\n      \"lunch_side1\": \"彩虹色拉\",\n      \"lunch_side2\": null,\n      \"lunch_soup\": \"意式牛肉蔬菜汤\",\n      \"fruit\": \"香蕉/玉菇甜瓜\",\n      \"afternoon_snack\": \"杭白菜肉糜粥\"\n    },\n    {\n      \"date\": \"2026-09-04\",\n      \"day_of_week\": \"周五\",\n      \"breakfast\": \"红糖麦片花馒头、全脂牛奶\",\n      \"lunch_rice\": \"扬州炒饭\",\n      \"lunch_main_meat\": \"宫爆鸡丁\",\n      \"lunch_side1\": \"蒜泥空心菜\",\n      \"lunch_side2\": null,\n      \"lunch_soup\": \"冬瓜小排汤\",\n      \"fruit\": \"梨/西州蜜瓜\",\n      \"afternoon_snack\": \"手抓饼\"\n    }\n  ]\n}",
+          "reasoning": "Monday has no data (empty column). Dates: 2026-09-01 is Tuesday. So Monday 08-31? Week 09.01-09.04, Monday empty. Include Monday with nulls? Probably include only days with data, or include Monday with nulls. I'll include all five days, Monday nulls.",
+          "error": null,
+          "grade": {
+            "passed": 36,
+            "total": 47,
+            "checks": [
+              {
+                "field": "week_start",
+                "expected": "2026-09-01",
+                "actual": "2026-09-01",
+                "passed": true
+              },
+              {
+                "field": "week_end",
+                "expected": "2026-09-04",
+                "actual": "2026-09-04",
+                "passed": true
+              },
+              {
+                "field": "周一.day_of_week",
+                "expected": "周一",
+                "actual": "周一",
+                "passed": true
+              },
+              {
+                "field": "周一.breakfast",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_rice",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_main_meat",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_side1",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_side2",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.lunch_soup",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.fruit",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周一.afternoon_snack",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周二.day_of_week",
+                "expected": "周二",
+                "actual": "周二",
+                "passed": true
+              },
+              {
+                "field": "周二.breakfast",
+                "expected": "烧卖、全脂牛奶",
+                "actual": "烧麦、全脂牛奶",
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_rice",
+                "expected": null,
+                "actual": "意大利肉酱面",
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_main_meat",
+                "expected": "意大利肉酱面",
+                "actual": "彩椒鱼片",
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_side1",
+                "expected": "彩椒鱼片",
+                "actual": "爆炒双花",
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_side2",
+                "expected": "爆炒双花",
+                "actual": null,
+                "passed": false
+              },
+              {
+                "field": "周二.lunch_soup",
+                "expected": "菌菇鸽子汤",
+                "actual": "菌菇鸽子汤",
+                "passed": true
+              },
+              {
+                "field": "周二.fruit",
+                "expected": "柚子/梨",
+                "actual": "柚子/梨",
+                "passed": true
+              },
+              {
+                "field": "周二.afternoon_snack",
+                "expected": "绿豆薏仁汤",
+                "actual": "绿豆薏仁汤",
+                "passed": true
+              },
+              {
+                "field": "周三.day_of_week",
+                "expected": "周三",
+                "actual": "周三",
+                "passed": true
+              },
+              {
+                "field": "周三.breakfast",
+                "expected": "葱油花卷、全脂牛奶",
+                "actual": "葱油花卷、全脂牛奶",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_rice",
+                "expected": "香米米饭",
+                "actual": "香米饭",
+                "passed": false
+              },
+              {
+                "field": "周三.lunch_main_meat",
+                "expected": "什锦鲜菇蒸肉丸",
+                "actual": "什锦鲜菇蒸肉丸",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_side1",
+                "expected": "番茄炒蛋",
+                "actual": "番茄炒蛋",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_side2",
+                "expected": "清炒时蔬",
+                "actual": "清炒时蔬",
+                "passed": true
+              },
+              {
+                "field": "周三.lunch_soup",
+                "expected": "海带豆腐羹",
+                "actual": "海带豆腐羹",
+                "passed": true
+              },
+              {
+                "field": "周三.fruit",
+                "expected": "西瓜/苹果",
+                "actual": "西瓜/苹果",
+                "passed": true
+              },
+              {
+                "field": "周三.afternoon_snack",
+                "expected": "蒸饺",
+                "actual": "蒸饺",
+                "passed": true
+              },
+              {
+                "field": "周四.day_of_week",
+                "expected": "周四",
+                "actual": "周四",
+                "passed": true
+              },
+              {
+                "field": "周四.breakfast",
+                "expected": "鲜肉包、全脂牛奶",
+                "actual": "鲜肉包、全脂牛奶",
+                "passed": true
+              },
+              {
+                "field": "周四.lunch_rice",
+                "expected": null,
+                "actual": "芝士火腿三明治",
+                "passed": false
+              },
+              {
+                "field": "周四.lunch_main_meat",
+                "expected": "芝士火腿三明治",
+                "actual": "西芹虾仁",
+                "passed": false
+              },
+              {
+                "field": "周四.lunch_side1",
+                "expected": "西芹虾仁",
+                "actual": "彩虹色拉",
+                "passed": false
+              },
+              {
+                "field": "周四.lunch_side2",
+                "expected": "彩虹色拉",
+                "actual": null,
+                "passed": false
+              },
+              {
+                "field": "周四.lunch_soup",
+                "expected": "意式牛肉蔬菜汤",
+                "actual": "意式牛肉蔬菜汤",
+                "passed": true
+              },
+              {
+                "field": "周四.fruit",
+                "expected": "香蕉/玉菇甜瓜",
+                "actual": "香蕉/玉菇甜瓜",
+                "passed": true
+              },
+              {
+                "field": "周四.afternoon_snack",
+                "expected": "杭白菜肉糜粥",
+                "actual": "杭白菜肉糜粥",
+                "passed": true
+              },
+              {
+                "field": "周五.day_of_week",
+                "expected": "周五",
+                "actual": "周五",
+                "passed": true
+              },
+              {
+                "field": "周五.breakfast",
+                "expected": "红糖燕麦开花馒头、全脂牛奶",
+                "actual": "红糖麦片花馒头、全脂牛奶",
+                "passed": false
+              },
+              {
+                "field": "周五.lunch_rice",
+                "expected": "扬州炒饭",
+                "actual": "扬州炒饭",
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_main_meat",
+                "expected": "宫爆鸡丁",
+                "actual": "宫爆鸡丁",
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_side1",
+                "expected": "蒜泥空心菜",
+                "actual": "蒜泥空心菜",
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_side2",
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "field": "周五.lunch_soup",
+                "expected": "冬瓜小排汤",
+                "actual": "冬瓜小排汤",
+                "passed": true
+              },
+              {
+                "field": "周五.fruit",
+                "expected": "梨/西州蜜瓜",
+                "actual": "梨/西州蜜瓜",
+                "passed": true
+              },
+              {
+                "field": "周五.afternoon_snack",
+                "expected": "手抓饼",
+                "actual": "手抓饼",
+                "passed": true
+              }
+            ],
+            "unscored_dates": [
+              "2026-08-31",
+              "2026-09-01",
+              "2026-09-02",
+              "2026-09-03",
+              "2026-09-04"
+            ]
+          },
+          "parsed": {
+            "week_start": "2026-09-01",
+            "week_end": "2026-09-04",
+            "daily_menus": [
+              {
+                "date": "2026-08-31",
+                "day_of_week": "周一",
+                "breakfast": null,
+                "lunch_rice": null,
+                "lunch_main_meat": null,
+                "lunch_side1": null,
+                "lunch_side2": null,
+                "lunch_soup": null,
+                "fruit": null,
+                "afternoon_snack": null
+              },
+              {
+                "date": "2026-09-01",
+                "day_of_week": "周二",
+                "breakfast": "烧麦、全脂牛奶",
+                "lunch_rice": "意大利肉酱面",
+                "lunch_main_meat": "彩椒鱼片",
+                "lunch_side1": "爆炒双花",
+                "lunch_side2": null,
+                "lunch_soup": "菌菇鸽子汤",
+                "fruit": "柚子/梨",
+                "afternoon_snack": "绿豆薏仁汤"
+              },
+              {
+                "date": "2026-09-02",
+                "day_of_week": "周三",
+                "breakfast": "葱油花卷、全脂牛奶",
+                "lunch_rice": "香米饭",
+                "lunch_main_meat": "什锦鲜菇蒸肉丸",
+                "lunch_side1": "番茄炒蛋",
+                "lunch_side2": "清炒时蔬",
+                "lunch_soup": "海带豆腐羹",
+                "fruit": "西瓜/苹果",
+                "afternoon_snack": "蒸饺"
+              },
+              {
+                "date": "2026-09-03",
+                "day_of_week": "周四",
+                "breakfast": "鲜肉包、全脂牛奶",
+                "lunch_rice": "芝士火腿三明治",
+                "lunch_main_meat": "西芹虾仁",
+                "lunch_side1": "彩虹色拉",
+                "lunch_side2": null,
+                "lunch_soup": "意式牛肉蔬菜汤",
+                "fruit": "香蕉/玉菇甜瓜",
+                "afternoon_snack": "杭白菜肉糜粥"
+              },
+              {
+                "date": "2026-09-04",
+                "day_of_week": "周五",
+                "breakfast": "红糖麦片花馒头、全脂牛奶",
+                "lunch_rice": "扬州炒饭",
+                "lunch_main_meat": "宫爆鸡丁",
+                "lunch_side1": "蒜泥空心菜",
+                "lunch_side2": null,
+                "lunch_soup": "冬瓜小排汤",
+                "fruit": "梨/西州蜜瓜",
+                "afternoon_snack": "手抓饼"
+              }
+            ]
+          }
+        },
+        "performance": {
+          "c1": {
+            "summary": {
+              "trials": 3,
+              "fully_successful_trials": 3,
+              "median_wall_s": 5.9342,
+              "median_ttft_s": 1.443,
+              "median_output_tok_s": 32.1696,
+              "median_aggregate_tok_s": 23.0867,
+              "grounded_requests": 3,
+              "total_requests": 3
+            },
+            "trials": [
+              {
+                "concurrency": 1,
+                "wall_s": 6.0074,
+                "success": 1,
+                "errors": 0,
+                "aggregate_tok_s": 20.974,
+                "median_ttft_s": 2.0691,
+                "median_output_tok_s": 32.1696,
+                "grounded": 1,
+                "requests": [
+                  {
+                    "elapsed_s": 5.9859,
+                    "ttft_s": 2.0691,
+                    "decode_s": 3.9167,
+                    "completion_tokens": 126,
+                    "output_tok_s": 32.1696,
+                    "prompt_tokens": 1088,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. Blue bar: Positioned leftmost, tallest of the three, extending from near the top of the image down to the common baseline.\n2. Red bar: Positioned in the middle, medium height — noticeably shorter than blue but taller than green.\n3. Green bar: Positioned rightmost, shortest of the three, roughly half the height of the blue bar.\n4. All three bars share the same bottom baseline and similar width, arranged left to right in descending height order: blue, red, green.\n5. Background is a plain light gray/off-white with no other elements.",
+                    "reasoning": "Blue is tallest.",
+                    "error": null
+                  }
+                ]
+              },
+              {
+                "concurrency": 1,
+                "wall_s": 5.0109,
+                "success": 1,
+                "errors": 0,
+                "aggregate_tok_s": 24.3468,
+                "median_ttft_s": 1.443,
+                "median_output_tok_s": 34.4234,
+                "grounded": 1,
+                "requests": [
+                  {
+                    "elapsed_s": 4.9871,
+                    "ttft_s": 1.443,
+                    "decode_s": 3.5441,
+                    "completion_tokens": 122,
+                    "output_tok_s": 34.4234,
+                    "prompt_tokens": 1088,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. Blue bar: Positioned leftmost, tallest of the three, spanning from near the top of the image down to the common baseline.\n2. Red bar: Positioned in the middle, medium height — noticeably shorter than blue but taller than green.\n3. Green bar: Positioned rightmost, shortest of the three, roughly half the height of the blue bar.\n4. All three bars share the same bottom baseline and similar width, arranged left to right in descending height order: blue, red, green.\n5. Background is a plain light gray/off-white color.",
+                    "reasoning": "Blue tallest.",
+                    "error": null
+                  }
+                ]
+              },
+              {
+                "concurrency": 1,
+                "wall_s": 5.9342,
+                "success": 1,
+                "errors": 0,
+                "aggregate_tok_s": 23.0867,
+                "median_ttft_s": 1.4402,
+                "median_output_tok_s": 30.642,
+                "grounded": 1,
+                "requests": [
+                  {
+                    "elapsed_s": 5.9112,
+                    "ttft_s": 1.4402,
+                    "decode_s": 4.471,
+                    "completion_tokens": 137,
+                    "output_tok_s": 30.642,
+                    "prompt_tokens": 1088,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. Blue bar: Positioned leftmost, tallest of the three, extending from near the top of the image down to the common baseline.\n2. Red bar: Positioned in the middle, medium height — noticeably shorter than blue but taller than green, sharing the same bottom baseline.\n3. Green bar: Positioned rightmost, shortest of the three, roughly half the height of the blue bar, also aligned at the bottom.\n4. All three bars share the same width and bottom alignment, arranged left to right in descending height order: blue, red, green.\n5. Background is a plain light gray/off-white with no axes or labels.",
+                    "reasoning": "Blue tallest.",
+                    "error": null
+                  }
+                ]
+              }
+            ]
+          },
+          "c2": {
+            "summary": {
+              "trials": 2,
+              "fully_successful_trials": 2,
+              "median_wall_s": 10.4901,
+              "median_ttft_s": 3.4757,
+              "median_output_tok_s": 24.7168,
+              "median_aggregate_tok_s": 29.3989,
+              "grounded_requests": 4,
+              "total_requests": 4
+            },
+            "trials": [
+              {
+                "concurrency": 2,
+                "wall_s": 10.0857,
+                "success": 2,
+                "errors": 0,
+                "aggregate_tok_s": 29.1503,
+                "median_ttft_s": 3.8162,
+                "median_output_tok_s": 24.7541,
+                "grounded": 2,
+                "requests": [
+                  {
+                    "elapsed_s": 10.0637,
+                    "ttft_s": 3.8168,
+                    "decode_s": 6.2469,
+                    "completion_tokens": 168,
+                    "output_tok_s": 26.8934,
+                    "prompt_tokens": 1088,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. The blue bar is the tallest of the three, positioned on the far left of the image.\n2. The red bar is in the middle position and is the second tallest, noticeably shorter than the blue bar.\n3. The green bar is on the far right and is the shortest of the three bars.\n4. All three bars share the same baseline at the bottom of the image.\n5. The bars are arranged in descending height order from left to right: blue, red, green.\n6. The background is a plain light gray/off-white color.\n7. The bars are evenly spaced horizontally with gaps between them.\n8. The blue bar's height is roughly 1.5 times the red bar's height, and the red bar is roughly 1.5 times the green bar's height.",
+                    "reasoning": "",
+                    "error": null
+                  },
+                  {
+                    "elapsed_s": 9.387,
+                    "ttft_s": 3.8155,
+                    "decode_s": 5.5716,
+                    "completion_tokens": 126,
+                    "output_tok_s": 22.6149,
+                    "prompt_tokens": 1088,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. The blue bar is the tallest of the three, positioned on the far left of the image.\n2. The red bar is in the middle position and is the second tallest, noticeably shorter than the blue bar.\n3. The green bar is on the far right and is the shortest of the three bars.\n4. All three bars share the same baseline, aligned along the bottom of the image.\n5. The bars are evenly spaced horizontally with gaps between them, descending in height from left to right: blue, red, green.\n6. The background is a plain light gray/off-white color.",
+                    "reasoning": "",
+                    "error": null
+                  }
+                ]
+              },
+              {
+                "concurrency": 2,
+                "wall_s": 10.8946,
+                "success": 2,
+                "errors": 0,
+                "aggregate_tok_s": 29.6476,
+                "median_ttft_s": 3.1353,
+                "median_output_tok_s": 24.6795,
+                "grounded": 2,
+                "requests": [
+                  {
+                    "elapsed_s": 10.8697,
+                    "ttft_s": 4.7943,
+                    "decode_s": 6.0754,
+                    "completion_tokens": 166,
+                    "output_tok_s": 27.3234,
+                    "prompt_tokens": 1088,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. The blue bar is the tallest, positioned on the far left of the image, extending from near the top of the canvas down to the common baseline.\n2. The red bar is in the middle position, noticeably shorter than the blue bar, with its top roughly two-thirds of the way up the blue bar's height.\n3. The green bar is on the far right and is the shortest of the three, with its top at roughly half the height of the blue bar.\n4. All three bars share the same bottom baseline and are evenly spaced horizontally with gaps between them.\n5. The bars descend in height from left to right: blue (tallest), red (medium), green (shortest).\n6. The background is a plain light gray/off-white color with no other elements present.",
+                    "reasoning": "",
+                    "error": null
+                  },
+                  {
+                    "elapsed_s": 8.601,
+                    "ttft_s": 1.4762,
+                    "decode_s": 7.1248,
+                    "completion_tokens": 157,
+                    "output_tok_s": 22.0357,
+                    "prompt_tokens": 1088,
+                    "finish_reason": "stop",
+                    "grounded_prefix": true,
+                    "content": "blue tallest\n\n1. The blue bar is positioned on the far left of the image and is the tallest of the three bars, extending nearly to the top of the frame.\n2. The red bar is in the middle position, with a height roughly two-thirds that of the blue bar.\n3. The green bar is on the far right and is the shortest, reaching only about half the height of the blue bar.\n4. All three bars share the same baseline at the bottom and have equal widths.\n5. The bars descend in height from left to right: blue (tallest), red (medium), green (shortest).\n6. The background is a plain light gray, making the saturated blue, red, and green colors stand out clearly.",
+                    "reasoning": "Blue is tallest.",
+                    "error": null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "status": "passed",
+  "finished_at": "2026-09-19T09:29:36.240527Z",
+  "quality_errors": []
+}

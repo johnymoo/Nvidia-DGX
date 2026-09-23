@@ -1,0 +1,4 @@
+{"run": 1, "wall_s": 10.535, "success": 4, "errors": 0, "aggregate_tok_s": 151.88, "median_ttft_s": 0.587, "median_tok_s": 42.52}
+{"run": 2, "wall_s": 8.513, "success": 4, "errors": 0, "aggregate_tok_s": 187.94, "median_ttft_s": 0.366, "median_tok_s": 50.12}
+{"run": 3, "wall_s": 8.893, "success": 4, "errors": 0, "aggregate_tok_s": 179.92, "median_ttft_s": 0.373, "median_tok_s": 46.84}
+wrote /home/chriswang/glm53-eval/results/20260919T165900Z/conc-struct-c4.json

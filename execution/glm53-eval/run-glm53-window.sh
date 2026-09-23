@@ -16,7 +16,7 @@ DS_STOP_SCRIPT="$DS_HOME/stop-deepseek-v4-flash-dspark.sh"
 DS_START_SCRIPT="$DS_HOME/start-deepseek-v4-flash-dspark.sh"
 DS_BASE="http://127.0.0.1:8890"
 DS_MODEL="deepseek-v4-flash-0731"
-GLM_PORT="18888"
+GLM_PORT="8890"
 GLM_BASE="http://127.0.0.1:${GLM_PORT}"
 GLM_MODEL="GLM-5.3-Flash-EXL3"
 LOCAL_TAG="glm53-flash-sm121:local"
@@ -90,7 +90,7 @@ trap 'log "TERM received"; exit 130' TERM INT
 # ----------------------------- phase 0: preflight ---------------------------
 state "preflight"
 [ -f "$EVAL_ROOT/prep-status/verify.ok" ] || { log "prep verify.ok missing"; rollback; exit 1; }
-for f in bench_decode_18888.py bench_concurrent.py bench_prefill_ladder.py vision_glm_runner.py vision_compare.py; do
+for f in bench_decode_8890.py bench_concurrent.py bench_prefill_ladder.py vision_glm_runner.py vision_compare.py; do
     [ -f "$BIN/$f" ] || { log "missing $BIN/$f - run setup first"; exit 1; }
 done
 [ -f "$EVAL_ROOT/assets/week36-menu.png" ] || { log "missing menu image"; exit 1; }
@@ -201,9 +201,9 @@ run_bench() {
     return 0
 }
 
-run_bench decode_structured_c1 python3 "$BIN/bench_decode_18888.py" --phase structured --structured --runs 5 --max-tokens 400 --skip-coherence --out "$RES/decode-structured.json"
+run_bench decode_structured_c1 python3 "$BIN/bench_decode_8890.py" --phase structured --structured --runs 5 --max-tokens 400 --skip-coherence --out "$RES/decode-structured.json"
 [ "$BENCH_FAILED" = "0" ] || { rollback; exit 1; }
-run_bench decode_prose_c1 python3 "$BIN/bench_decode_18888.py" --phase prose --runs 5 --max-tokens 400 --out "$RES/decode-prose.json"
+run_bench decode_prose_c1 python3 "$BIN/bench_decode_8890.py" --phase prose --runs 5 --max-tokens 400 --out "$RES/decode-prose.json"
 [ "$BENCH_FAILED" = "0" ] || { rollback; exit 1; }
 run_bench concurrent_structured_c2 python3 "$BIN/bench_concurrent.py" --out "$RES/conc-struct-c2.json" --prompt structured --concurrency 2 --runs 3
 run_bench concurrent_structured_c4 python3 "$BIN/bench_concurrent.py" --out "$RES/conc-struct-c4.json" --prompt structured --concurrency 4 --runs 3

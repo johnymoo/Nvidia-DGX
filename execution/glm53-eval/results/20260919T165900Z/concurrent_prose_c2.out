@@ -1,0 +1,4 @@
+{"run": 1, "wall_s": 17.094, "success": 2, "errors": 0, "aggregate_tok_s": 46.8, "median_ttft_s": 0.623, "median_tok_s": 24.45}
+{"run": 2, "wall_s": 16.743, "success": 2, "errors": 0, "aggregate_tok_s": 47.78, "median_ttft_s": 0.361, "median_tok_s": 25.3}
+{"run": 3, "wall_s": 18.295, "success": 2, "errors": 0, "aggregate_tok_s": 43.73, "median_ttft_s": 0.696, "median_tok_s": 22.9}
+wrote /home/chriswang/glm53-eval/results/20260919T165900Z/conc-prose-c2.json

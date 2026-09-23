@@ -140,7 +140,7 @@ def stream_request(base: str, model: str, prompt: str, max_tokens: int,
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="http://127.0.0.1:18888")
+    ap.add_argument("--base", default="http://127.0.0.1:8890")
     ap.add_argument("--model", default="GLM-5.3-Flash-EXL3")
     ap.add_argument("--out", required=True)
     ap.add_argument("--rungs", default="8,16,32,64,128,256", help="k-token targets")

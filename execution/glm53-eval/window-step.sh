@@ -17,7 +17,7 @@ DS_STOP_SCRIPT="/home/chriswang/dspark-vision/stop-deepseek-v4-flash-dspark.sh"
 DS_START_SCRIPT="/home/chriswang/dspark-vision/start-deepseek-v4-flash-dspark.sh"
 DS_BASE="http://127.0.0.1:8890"
 DS_MODEL="deepseek-v4-flash-0731"
-GLM_PORT="18888"
+GLM_PORT="8890"
 GLM_BASE="http://127.0.0.1:${GLM_PORT}"
 CACHE_ROOT="$HOME/.cache/vllm-glm53-flash"
 
@@ -110,7 +110,7 @@ cmd_up() {
     state() { printf '%s\n' "$1" > "$res/state.txt"; log "STATE=$1"; }
 
     state "preflight"
-    for f in bench_decode_18888.py bench_concurrent.py bench_prefill_ladder.py vision_glm_runner.py vision_compare.py; do
+    for f in bench_decode_8890.py bench_concurrent.py bench_prefill_ladder.py vision_glm_runner.py vision_compare.py; do
         [ -f "$BIN/$f" ] || { log "missing $BIN/$f"; exit 1; }
     done
     [ -f "$EVAL_ROOT/assets/week36-menu.png" ] || { log "missing menu image"; exit 1; }
@@ -121,7 +121,7 @@ cmd_up() {
 
     state "glm_booting"
     local boot_t0=$(date +%s)
-    if ! ( cd "$REPO" && SKIP_PULL=1 SKIP_DOWNLOAD=1 SKIP_SYNC=1 ./start.sh ) >"$res/glm-start.out" 2>&1; then
+    if ! ( cd "$REPO" && SKIP_PULL=1 SKIP_DOWNLOAD=1 SKIP_SYNC=1 SKIP_BUILD=1 ./start.sh ) >"$res/glm-start.out" 2>&1; then
         log "GLM start.sh failed - leaving DS down for diagnosis/retry (policy 2026-09-10)"
         collect_glm_logs "$res"
         tail -30 "$res/glm-head.log" 2>/dev/null || tail -30 "$res/glm-start.out"
@@ -154,9 +154,9 @@ cmd_up() {
 
     state "benching"
     local failed=0
-    run_bench "$res" decode_structured_c1 python3 "$BIN/bench_decode_18888.py" --phase structured --structured --runs 5 --max-tokens 400 --skip-coherence --out "$res/decode-structured.json" || failed=1
+    run_bench "$res" decode_structured_c1 python3 "$BIN/bench_decode_8890.py" --phase structured --structured --runs 5 --max-tokens 400 --skip-coherence --out "$res/decode-structured.json" || failed=1
     if [ "$failed" = "0" ]; then
-        run_bench "$res" decode_prose_c1 python3 "$BIN/bench_decode_18888.py" --phase prose --runs 5 --max-tokens 400 --out "$res/decode-prose.json" || failed=1
+        run_bench "$res" decode_prose_c1 python3 "$BIN/bench_decode_8890.py" --phase prose --runs 5 --max-tokens 400 --out "$res/decode-prose.json" || failed=1
     fi
     if [ "$failed" = "0" ]; then
         run_bench "$res" concurrent_structured_c2 python3 "$BIN/bench_concurrent.py" --out "$res/conc-struct-c2.json" --prompt structured --concurrency 2 --runs 3 || true

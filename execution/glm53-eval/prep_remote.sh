@@ -51,7 +51,7 @@ verify() {
     g="$(ssh -o BatchMode=yes "$WORKER_SSH" "cat /sys/class/infiniband/rocep1s0f0/ports/1/gids/3" 2>/dev/null || true)"
     [[ "$g" == *c0a8:c0c6* ]] && log "worker GID3 = $g (fabric IP)" || { log "FAIL worker GID3=$g"; fail=1; }
 
-    if ss -tln 2>/dev/null | grep -q ":18888 "; then log "FAIL port 18888 busy"; fail=1; else log "port 18888 free"; fi
+    if ss -tln 2>/dev/null | grep -q ":8890 "; then log "FAIL port 8890 busy"; fail=1; else log "port 8890 free"; fi
     if ss -tln 2>/dev/null | grep -q ":29521 "; then log "FAIL port 29521 busy"; fail=1; else log "port 29521 free"; fi
 
     ssh -o BatchMode=yes "$WORKER_SSH" "mkdir -p ~/.cache/huggingface/hub" \

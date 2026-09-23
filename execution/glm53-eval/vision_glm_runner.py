@@ -91,7 +91,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--vision-compare", required=True, help="path to vision_compare.py copy")
     ap.add_argument("--menu-image", required=True, help="path to week36-menu.png")
-    ap.add_argument("--base", default="http://127.0.0.1:18888")
+    ap.add_argument("--base", default="http://127.0.0.1:8890")
     ap.add_argument("--model", default="GLM-5.3-Flash-EXL3")
     ap.add_argument("--output", required=True)
     ap.add_argument("--c1-repeats", type=int, default=3)
