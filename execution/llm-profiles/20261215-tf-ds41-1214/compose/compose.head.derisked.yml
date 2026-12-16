@@ -1,0 +1,67 @@
+# [VARIANT=derisked] same as compose.head.yml except the checkpoint (DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw @ 74ebd4e1) and its assets/prepared dirs
+# rank 0 (head gb10) + vision sidecar -- DeepSeek-V4.1-Flash-1214 EXL3 mul1, OpenAI/Anthropic API on :8890
+# Pinned from upstream start.sh (MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks f0e2a37 + local SESSION_SLOTS passthrough) DRY_RUN output with
+# ~/project/dsv41-1214-tf/scripts/local.sh. Launched only via ../compose-up.sh (vision first, then worker rank 1, then rank 0).
+services:
+  vision:
+    # GPU ViT+Aligner / video sidecar on 127.0.0.1:18950 next to rank 0 (VISION_ON_WORKER=0 since 2026-12-16:
+    # the worker sat at ~2.9 GiB predicted worst point with it and memguard killed rank 1 under a 4x479K load)
+    container_name: dsv41-vision
+    image: tensorfold-dsv41:dsv41-mul1-tp2-9138fe74f19f
+    init: true
+    network_mode: host
+    gpus: all
+    mem_limit: 6g
+    restart: "no"
+    environment:
+      VISION_PRELOAD: "1"
+      # upstream PR #201 (VISION_MALLOC_TUNING=1): bound glibc arenas / return freed heap to the OS, sidecar only
+      MALLOC_ARENA_MAX: "2"
+      MALLOC_MMAP_THRESHOLD_: "131072"
+      MALLOC_TRIM_THRESHOLD_: "131072"
+    volumes:
+      - /home/chriswang/models/hf/DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw:/model:ro
+      - /home/chriswang/project/dsv41-1214-tf/tools/vision:/vision:ro
+    entrypoint: ["python3"]
+    command: >-
+      /vision/vision_encoder.py --model /model --host 127.0.0.1 --port 18950
+      --max-images 50 --max-rows 40000 --cache-mib 256
+  rank:
+    container_name: dsv41-1214-exl3-tf
+    image: tensorfold-dsv41:dsv41-mul1-tp2-9138fe74f19f
+    init: true
+    network_mode: host
+    ipc: host
+    gpus: all
+    devices:
+      - /dev/infiniband
+    cap_add:
+      - IPC_LOCK
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    # read client-side by docker compose (verified 2026-12-15 against the worker over DOCKER_HOST=ssh), so the head path
+    # serves both ranks
+    security_opt:
+      - seccomp=/home/chriswang/project/dsv41-1214-tf/scripts/seccomp-io-uring.json
+    restart: "no"
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    env_file:
+      - tf-engine.env
+    environment:
+      TF_TP_RANK: "0"
+    volumes:
+      - /home/chriswang/models/hf/DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw:/model:ro
+      - /home/chriswang/.cache/dsv41-tensorfold/engram-1589ebaa-r0:/engram:ro
+      - /home/chriswang/.cache/dsv41-tensorfold/assets-DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw-ctx524288:/assets:ro
+      - /home/chriswang/.local/state/dsv41-1214/rank-secret:/run/secrets/rank-secret:ro
+      - /home/chriswang/.cache/dsv41-tensorfold/prepared-DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw:/prepared
+      - /home/chriswang/.cache/dsv41-tensorfold/sessions-DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw:/sessions
+      - /home/chriswang/.cache/dsv41-tensorfold/cache-DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw:/cache
+    command: >-
+      tensorfold-dsv41 serve /model --host 0.0.0.0 --port 8890 --name DeepSeek-V4.1-Flash-1214
+      --context 524288 --parallel 4 --max-tokens 32768 --reasoning-effort high

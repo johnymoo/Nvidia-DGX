@@ -1,0 +1,41 @@
+# rank 1 (worker gb10-2 = admin@192.168.88.198) -- tf-dsv41 follower; launched from the head via
+# DOCKER_HOST=ssh://admin@192.168.88.198 (bind paths resolve on the worker). Started BEFORE rank 0, as upstream start.sh.
+# All mounts are the worker's own NVMe (1214 recipe: no NFS; prepare.sh rsyncs weights/assets and packs rank-1 Engram).
+services:
+  rank:
+    container_name: dsv41-1214-exl3-tf
+    image: tensorfold-dsv41:dsv41-mul1-tp2-9138fe74f19f
+    init: true
+    network_mode: host
+    ipc: host
+    gpus: all
+    devices:
+      - /dev/infiniband
+    cap_add:
+      - IPC_LOCK
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    # read client-side by docker compose (verified 2026-12-15 against the worker over DOCKER_HOST=ssh), so the head path
+    # serves both ranks
+    security_opt:
+      - seccomp=/home/chriswang/project/dsv41-1214-tf/scripts/seccomp-io-uring.json
+    restart: "no"
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    env_file:
+      - tf-engine.env
+    environment:
+      TF_TP_RANK: "1"
+    volumes:
+      - /home/admin/models/hf/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw:/model:ro
+      - /home/admin/.cache/dsv41-tensorfold/engram-1589ebaa-r1:/engram:ro
+      - /home/admin/.cache/dsv41-tensorfold/assets-DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw-ctx524288:/assets:ro
+      - /home/admin/.local/state/dsv41-tensorfold/rank-secret:/run/secrets/rank-secret:ro
+      - /home/admin/.cache/dsv41-tensorfold/prepared-DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw:/prepared
+      - /home/admin/.cache/dsv41-tensorfold/sessions-DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw:/sessions
+      - /home/admin/.cache/dsv41-tensorfold/cache-DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw:/cache
+    command: tf-dsv41 follow /model /assets
