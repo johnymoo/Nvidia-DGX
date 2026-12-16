@@ -30,7 +30,7 @@ SESSION_SLOTS=1
 # bound resident session RAM per slot (default 256 MiB x 4 = 1 GiB); older states spill to NVMe /sessions
 SESSION_RAM_MIB=64
 # vision sidecar next to rank 0 on the head (2026-12-16: with it on the worker, rank 1 predicted worst point was 2.89 GiB and memguard killed rank 1 under 4x479K)
-VISION_ON_WORKER=0
+VISION_ON_WORKER=1   # 2026-12-16 23:xx: head headroom (0081 boot: head worst 2.40 GiB, memguard kill)
 MEMGUARD_GIB=2.0   # upstream default = engine hard floor (FLOOR_HARD_GIB 2.0); was 2.5 -> rank 1 killed at 2.43 GiB
 # distinct rendezvous port from the 1017 stack (29620) and GLM (29551)
 MASTER_PORT=29630

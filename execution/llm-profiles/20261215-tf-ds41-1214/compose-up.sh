@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch the DS-V4.1-Flash-1214 stack with docker compose (replaces upstream start.sh step 3-5).
-# Order as upstream: vision sidecar (rank 0 host) -> rank 1 (worker) -> rank 0 (serves :8890); readiness wait; smoke test;
+# Order as upstream: vision sidecar (worker, VISION_ON_WORKER=1) -> rank 1 (worker) -> rank 0 (serves :8890); readiness wait; smoke test;
 # memguard on both Sparks. Assumes scripts/prepare.sh has completed (active-profile.sh runs it first).
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/compose" && pwd)"
@@ -43,7 +43,7 @@ $WORKER_SSH "test -d $W_C/assets-$M-ctx524288" || die "runtime assets missing on
 [[ -s "$KIT/scripts/seccomp-io-uring.json" ]] || die "seccomp profile missing ($KIT/scripts/seccomp-io-uring.json)"
 grep -q "^TF_DSV41_CONTEXT=524288$" "$DIR/tf-engine.env" || die "tf-engine.env does not match this profile (regenerate: bash ../gen-engine-env.sh)"
 if ss -ltn "sport = :$PORT" 2>/dev/null | grep -q LISTEN; then die "port $PORT already in use: $(ss -tlnp "sport = :$PORT" 2>/dev/null | tail -n +2)"; fi
-if ss -ltn "sport = :18950" 2>/dev/null | grep -q LISTEN; then die "vision port 18950 already in use"; fi
+if $WORKER_SSH "ss -ltn 'sport = :18950' | grep -q LISTEN"; then die "vision port 18950 already in use on the worker"; fi
 here_gb=$(awk '/^MemAvailable:/ {printf "%.0f", $2 / 1048576}' /proc/meminfo)
 worker_gb=$($WORKER_SSH "awk '/^MemAvailable:/ {printf \"%.0f\", \$2 / 1048576}' /proc/meminfo" 2>/dev/null || echo 0)
 (( here_gb >= MIN_AVAIL_GIB )) || die "only ${here_gb} GiB available here, $MIN_AVAIL_GIB needed: stop other GPU work first (MIN_AVAIL_GIB=0 skips)"
@@ -66,14 +66,17 @@ sudo -n sh -c "sync; echo 1 > /proc/sys/vm/compact_memory" 2>/dev/null && log "c
 $WORKER_SSH 'sudo -n sh -c "sync; echo 1 > /proc/sys/vm/compact_memory"' 2>/dev/null && log "compact_memory: worker done" || log "compact_memory: worker skipped (no sudo -n)"
 
 # ---------------------------------------------------------------- launch
-# vision sidecar next to rank 0 (VISION_ON_WORKER=0 since 2026-12-16: worker memory headroom)
-log "vision sidecar $VISION on 127.0.0.1:18950"
-docker compose -p $PROJECT -f "$DIR/$HEAD_YML" up -d vision >/dev/null || { down_all; die "vision sidecar: compose up failed"; }
-for _ in $(seq 1 300); do ss -ltn "sport = :18950" 2>/dev/null | grep -q LISTEN && break; sleep 1; done
-ss -ltn "sport = :18950" 2>/dev/null | grep -q LISTEN || { down_all; die "vision sidecar did not listen on :18950 (docker logs $VISION)"; }
+# vision sidecar on the worker (VISION_ON_WORKER=1 since 2026-12-16 23:xx: head memory headroom), as upstream start.sh:
+# sync the head's tools/vision (carries the PR #206 LRU patch) to the worker, start it, wait for the CX7 port
+log "vision sidecar $VISION on the worker (192.168.192.198:18950)"
+$WORKER_SSH "docker rm -f $VISION >/dev/null 2>&1; mkdir -p $W_C/vision" || { down_all; die "worker unreachable"; }
+tar -C "$KIT/tools/vision" -cf - . | $WORKER_SSH "tar -C $W_C/vision -xf -" || { down_all; die "could not sync tools/vision to the worker"; }
+DOCKER_HOST=$WORKER_DH docker compose -p $PROJECT -f "$DIR/$WORKER_YML" up -d vision >/dev/null || { down_all; die "vision sidecar: compose up failed on the worker"; }
+for _ in $(seq 1 300); do $WORKER_SSH "ss -ltn 'sport = :18950' | grep -q LISTEN" && break; sleep 1; done
+$WORKER_SSH "ss -ltn 'sport = :18950' | grep -q LISTEN" || { down_all; die "vision sidecar did not listen on the worker :18950 (ssh worker docker logs $VISION)"; }
 
 log "rank 1 on the worker, then rank 0 here (context 524288, pool 1572864, PARALLEL=4, session slots on)"
-DOCKER_HOST=$WORKER_DH docker compose -p $PROJECT -f "$DIR/$WORKER_YML" up -d >/dev/null || { down_all; die "worker compose up failed"; }
+DOCKER_HOST=$WORKER_DH docker compose -p $PROJECT -f "$DIR/$WORKER_YML" up -d rank >/dev/null || { down_all; die "worker compose up failed"; }
 $WORKER_SSH docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null | grep -q true || { down_all; die "rank 1 did not start"; }
 docker compose -p $PROJECT -f "$DIR/$HEAD_YML" up -d rank >/dev/null || { down_all; die "head compose up failed"; }
 

@@ -2,6 +2,30 @@
 # DOCKER_HOST=ssh://admin@192.168.88.198 (bind paths resolve on the worker). Started BEFORE rank 0, as upstream start.sh.
 # All mounts are the worker's own NVMe (1214 recipe: no NFS; prepare.sh rsyncs weights/assets and packs rank-1 Engram).
 services:
+  vision:
+    # GPU ViT+Aligner / video sidecar on the worker, CX7 192.168.192.198:18950 (VISION_ON_WORKER=1 again since 2026-12-16 23:xx:
+    # head predicted worst point fell to 2.40 GiB and memguard killed rank 0 under 4x479K; worker had 5.05 GiB).
+    # /vision = copy of the head's tools/vision (with upstream PR #206 LRU), synced by compose-up.sh
+    container_name: dsv41-vision
+    image: tensorfold-dsv41:dsv41-mul1-tp2-132e8c093f4e
+    init: true
+    network_mode: host
+    gpus: all
+    mem_limit: 6g
+    restart: "no"
+    environment:
+      VISION_PRELOAD: "1"
+      # upstream PR #201 (VISION_MALLOC_TUNING=1): bound glibc arenas / return freed heap to the OS, sidecar only
+      MALLOC_ARENA_MAX: "2"
+      MALLOC_MMAP_THRESHOLD_: "131072"
+      MALLOC_TRIM_THRESHOLD_: "131072"
+    volumes:
+      - /home/admin/models/hf/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw:/model:ro
+      - /home/admin/.cache/dsv41-tensorfold/vision:/vision:ro
+    entrypoint: ["python3"]
+    command: >-
+      /vision/vision_encoder.py --model /model --host 192.168.192.198 --port 18950
+      --max-images 50 --max-rows 40000 --cache-mib 256
   rank:
     container_name: dsv41-1214-exl3-tf
     image: tensorfold-dsv41:dsv41-mul1-tp2-132e8c093f4e

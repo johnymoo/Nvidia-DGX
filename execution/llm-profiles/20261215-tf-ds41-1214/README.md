@@ -8,7 +8,7 @@
 | 引擎 | ashhart/TensorFold `83b5b7f1` + 补丁 0001–0076 + **0081**(上游 PR #189,含图前缀缓存),镜像 `tensorfold-dsv41:dsv41-mul1-tp2-132e8c093f4e`(2026-12-16 22:35 起;此前 `9138fe74f19f`,仍保留可回滚) |
 | 权重 | derisked `Mia-AiLab/DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw@74ebd4e1`(stock `…-EXL3-v3-2.9bpw@d6b31baf` 保留)+ Engram 分片 47/48 |
 | 服务 | :8890,CONTEXT 524288 / POOL 1572864 / **PARALLEL 4** / **KV_SPLIT 0**(1 会触发上游 #173 BOS 洪泛)/ SESSION_SLOTS 1 |
-| 视觉 | sidecar 在 **head**(`VISION_ON_WORKER=0`,127.0.0.1:18950);glibc 调优(上游 PR #201)+ 256 MiB LRU 嵌入缓存(上游 PR #206,本地补丁见 `recipe-patches/`) |
+| 视觉 | sidecar 在 **worker**(`VISION_ON_WORKER=1`,CX7 192.168.192.198:18950,2026-12-16 23:04 起;`compose-up.sh` 先把 head 的 tools/vision 同步到 worker);glibc 调优(上游 PR #201)+ 256 MiB LRU 嵌入缓存(上游 PR #206,本地补丁见 `recipe-patches/`) |
 | 内存 | memguard 软线 2.0 GiB / 硬线 1 GiB;启动前 head `compact_memory`(worker 无 sudo -n,跳过) |
 
 ## 本地对配方的修改(升级配方前先确认上游是否已合入)

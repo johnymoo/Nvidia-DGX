@@ -103,7 +103,22 @@ fulander（无 0081 的旧镜像）上同样复现（`bench/twoimg.py`），所�
 ### 内存
 
 重启后预测最坏点 head **2.40 GiB**（上次 3.02）/ worker 5.05 GiB（上次 4.48）；开机增长 head 3.41 GiB（上次 2.58）。
-head 离 memguard 2.0 只剩 0.4 GiB，4×479K 尚未在本镜像上复测。
+head 离 memguard 2.0 只剩 0.4 GiB。
+
+### 22:50 memguard 事故与修复
+
+- 22:50 在本镜像上跑 4×479K，约 4 分钟后 head MemAvailable 跌到 1.52 GiB，memguard 杀掉 rank 0（引擎 RSS 4.29 GiB）。
+- 分析：0081 新增分配很小（每槽位一份 u32 key，479K token 约 1.9 MB），纯文本请求也不走 key 路径。
+  主因是开机增长的随机波动（这次 3.41 GiB，上次 2.58；fulander 两次分别 3.12 / 3.81），加上 vision 在 head，余量不够；旧镜像碰上同样的开机也会挂。
+- 修复：vision 移回 worker（`VISION_ON_WORKER=1`，compose 中 vision 服务挪到 `compose.worker*.yml`，`TF_DSV41_VISION_ADDR=192.168.192.198:18950`）；
+  清理 head `/dev/shm` 中 9–10 月旧 PyTorch 容器遗留的 `psm_*`（340 MB）。worker 在关闭 fwupd 等服务后已有余量。
+- 23:04 重启后预测最坏点：head **4.18 GiB** / worker **3.46 GiB**。
+
+### 修复后复测（23:13–23:22）
+
+- 含图缓存：追加轮 cached 50,928/50,967，首字 27.2 s → 0.4 s；反例换图 cached 0；暗号 4/4 正确（vision 经 CX7 正常）。
+- 4×479K：4/4 完成、输出正常，0 控制标记，重复率 0；TTFT 241 / 481 / 721 / 963 s（prefill 串行，与之前一致）；
+  最低 MemAvailable **head 4.61 GiB / worker 3.61 GiB**（起点 5.81 / 4.29），两边都在 memguard 2.0 之上 1.6 GiB 以上。
 
 ### 停服时间与教训（20:37–22:35，约 2 小时）
 
