@@ -13,7 +13,7 @@ case "$VARIANT" in stock|derisked) ;; *) echo "VARIANT must be stock or derisked
 LLM="$HOME/project/LLM"
 SELF="$LLM/profiles/20261215-tf-ds41-1214"
 KIT="$HOME/project/dsv41-1214-tf"
-IMAGE=tensorfold-dsv41:dsv41-mul1-tp2-9138fe74f19f
+IMAGE=tensorfold-dsv41:dsv41-mul1-tp2-132e8c093f4e
 log(){ echo "[profile:20261215-tf-ds41-1214] $*"; }
 log "stopping all other LLM stacks"
 bash "$LLM/bin/llm-common.sh" llm_stop_all >/dev/null 2>&1 || true
@@ -31,7 +31,9 @@ if ss -tln | grep -q ":8890 "; then log "FAIL: :8890 仍被占用,拒绝激活";
 
 if [[ "${SKIP_PREPARE:-0}" != 1 ]]; then
   log "[$VARIANT] running upstream prepare.sh (idempotent; first run builds the image and packs Engram -- long)"
-  ( cd "$KIT" && https_proxy=http://192.168.88.75:10808 http_proxy=http://192.168.88.75:10808 no_proxy=127.0.0.1,localhost,192.168.88.0/24,192.168.192.0/24,10.0.0.0/8 bash ./scripts/prepare.sh )   # generate_assets.sh git-clones from GitHub (host has no proxy; 2026-12-16 failure) || { log "FAIL: prepare.sh 失败(日志见上);未启动任何东西。回滚: bash $LLM/profiles/20261111-tf-ds41-1017/active-profile.sh"; exit 1; }
+  # generate_assets.sh git-clones from GitHub (host has no proxy; 2026-12-16 failure)
+  ( cd "$KIT" && https_proxy=http://192.168.88.75:10808 http_proxy=http://192.168.88.75:10808 no_proxy=127.0.0.1,localhost,192.168.88.0/24,192.168.192.0/24,10.0.0.0/8 bash ./scripts/prepare.sh ) \
+    || { log "FAIL: prepare.sh 失败(日志见上);未启动任何东西。回滚: bash $LLM/profiles/20261111-tf-ds41-1017/active-profile.sh"; exit 1; }
 fi
 [[ "$(docker image inspect -f '{{.Id}}' "$IMAGE" 2>/dev/null)" ]] || { log "FAIL: prepare 后镜像 $IMAGE 仍不存在(补丁集变了?重新生成 compose 的镜像 tag)"; exit 1; }
 
@@ -43,7 +45,7 @@ case "$VARIANT" in
   derisked) WEIGHTS=Mia-AiLab/DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw@74ebd4e1 ;;
 esac
 _img=$(docker inspect --format "{{.Id}}" "$IMAGE" 2>/dev/null | cut -c8-15)
-printf "profile=20261215-tf-ds41-1214\nvariant=%s\npath=%s\nimage=%s sha256:%s\nrecipe=MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks 67f7fe4 (TensorFold 83b5b7f1 + 0001-0076, CONTEXT=524288, POOL=1572864, PARALLEL=4, session slots, session RAM 64M, vision on worker, memguard 2.5, compose)\nweights=%s + engram deepseek-ai/DeepSeek-V4.1-Flash-1214@1589ebaa\nactivated=%s\nboot_id=%s\n" \
+printf "profile=20261215-tf-ds41-1214\nvariant=%s\npath=%s\nimage=%s sha256:%s\nrecipe=MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks 67f7fe4 (TensorFold 83b5b7f1 + 0001-0076 + 0081 (upstream PR #189), CONTEXT=524288, POOL=1572864, PARALLEL=4, session slots, session RAM 64M, vision on head (malloc tuning + 256 MiB LRU), memguard 2.0, compose)\nweights=%s + engram deepseek-ai/DeepSeek-V4.1-Flash-1214@1589ebaa\nactivated=%s\nboot_id=%s\n" \
   "$VARIANT" "$SELF" "$IMAGE" "$_img" "$WEIGHTS" "$(date "+%F %T")" "$(cat /proc/sys/kernel/random/boot_id)" > "$LLM/ACTIVE"
 ln -sfn "$SELF" "$LLM/ACTIVE_DIR"
 log "activated on :8890 (DS-V4.1-Flash-1214 EXL3 2.9bpw $VARIANT, thinking 默认开, reasoning high, 视觉 sidecar, docker compose 启动)"

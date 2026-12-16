@@ -6,7 +6,7 @@ services:
     # GPU ViT+Aligner / video sidecar on 127.0.0.1:18950 next to rank 0 (VISION_ON_WORKER=0 since 2026-12-16:
     # the worker sat at ~2.9 GiB predicted worst point with it and memguard killed rank 1 under a 4x479K load)
     container_name: dsv41-vision
-    image: tensorfold-dsv41:dsv41-mul1-tp2-9138fe74f19f
+    image: tensorfold-dsv41:dsv41-mul1-tp2-132e8c093f4e
     init: true
     network_mode: host
     gpus: all
@@ -27,7 +27,7 @@ services:
       --max-images 50 --max-rows 40000 --cache-mib 256
   rank:
     container_name: dsv41-1214-exl3-tf
-    image: tensorfold-dsv41:dsv41-mul1-tp2-9138fe74f19f
+    image: tensorfold-dsv41:dsv41-mul1-tp2-132e8c093f4e
     init: true
     network_mode: host
     ipc: host

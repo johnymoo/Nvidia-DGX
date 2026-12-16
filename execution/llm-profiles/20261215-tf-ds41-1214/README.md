@@ -5,13 +5,18 @@
 | 项 | 值 |
 |---|---|
 | 配方 | MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks `67f7fe4`,克隆在 `~/project/dsv41-1214-tf`,本机覆盖 `scripts/local.sh`(副本 `gb10-local.sh`) |
-| 引擎 | ashhart/TensorFold `83b5b7f1` + 补丁 0001–0076(`dsv41-serve`),镜像 `tensorfold-dsv41:dsv41-mul1-tp2-9138fe74f19f` |
+| 引擎 | ashhart/TensorFold `83b5b7f1` + 补丁 0001–0076 + **0081**(上游 PR #189,含图前缀缓存),镜像 `tensorfold-dsv41:dsv41-mul1-tp2-132e8c093f4e`(2026-12-16 22:35 起;此前 `9138fe74f19f`,仍保留可回滚) |
 | 权重 | derisked `Mia-AiLab/DeepSeek-V4.1-Flash-1214-DERISKED-EXL3-v3-2.9bpw@74ebd4e1`(stock `…-EXL3-v3-2.9bpw@d6b31baf` 保留)+ Engram 分片 47/48 |
 | 服务 | :8890,CONTEXT 524288 / POOL 1572864 / **PARALLEL 4** / **KV_SPLIT 0**(1 会触发上游 #173 BOS 洪泛)/ SESSION_SLOTS 1 |
 | 视觉 | sidecar 在 **head**(`VISION_ON_WORKER=0`,127.0.0.1:18950);glibc 调优(上游 PR #201)+ 256 MiB LRU 嵌入缓存(上游 PR #206,本地补丁见 `recipe-patches/`) |
 | 内存 | memguard 软线 2.0 GiB / 硬线 1 GiB;启动前 head `compact_memory`(worker 无 sudo -n,跳过) |
 
 ## 本地对配方的修改(升级配方前先确认上游是否已合入)
+
+- `zig/patches-upstream/0081-dsv41-0081-image-prompt-cache.patch`:上游 PR #189 @ `592122fce6`(未合入)。只覆盖整段 prompt 路径,
+  **不要同时开 `TF_DSV41_PREFILL_PIECES`**。镜像 hash 随补丁集变化:有 0081 = `132e8c093f4e`,无 = `9138fe74f19f`。
+  回滚:删掉该补丁,把 profile 里 7 处 tag 换回 `9138fe74f19f`(备份 `*.bak-pre-0081`),`SKIP_PREPARE=1 VARIANT=derisked bash active-profile.sh`。
+  构建用 `build-0081.sh`(与 prepare.sh 同参数 + 代理 build-arg;Ubuntu 源放进 no_proxy,经代理会随机 502)。
 
 - `tools/vision/vision_encoder.py`:应用 `recipe-patches/pr206-vision-lru-cache.vision_encoder.diff`(基线 blob `173530c5`;原文件备份 `vision_encoder.py.orig-173530c`)。
   compose 编排不走 start.sh,所以 PR #201/#206 的 start.sh/config.sh 部分在本 profile 里体现为 `compose.head*.yml` 中 vision 服务的

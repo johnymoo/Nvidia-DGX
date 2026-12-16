@@ -5,7 +5,7 @@
 services:
   rank:
     container_name: dsv41-1214-exl3-tf
-    image: tensorfold-dsv41:dsv41-mul1-tp2-9138fe74f19f
+    image: tensorfold-dsv41:dsv41-mul1-tp2-132e8c093f4e
     init: true
     network_mode: host
     ipc: host
