@@ -27,6 +27,8 @@ SESSION_SLOTS=1
 SESSION_RAM_MIB=64
 # Run vision sidecar on the worker over CX7 to keep ~0.7 GiB headroom on the memory-tight header.
 VISION_ON_WORKER=1
+VISION_MALLOC_TUNING=1   # upstream PR #201: vision sidecar only
+VISION_CACHE_MIB=256     # upstream PR #206: CPU LRU embedding cache
 # Match gb10 profiles: memguard soft floor 2.5 GiB (hard floor 1 GiB).
 MEMGUARD_GIB=2.5
 MASTER_PORT=29630

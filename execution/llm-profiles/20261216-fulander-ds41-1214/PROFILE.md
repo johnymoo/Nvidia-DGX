@@ -140,3 +140,27 @@ PREPARE=0 bash ./start.sh restart
 
 Portal 侧接入与验收见 `planning/03-core/12-fulander-gb10-runbook.md` §5 与
 `planning/02-working/2026-12-16-fulander-portal-onboarding.md`。
+
+## 2026-12-16 视觉 sidecar 调优与主机清理（与 gb10 同步）
+
+- 配方 `67f7fe4` 上本地应用上游 **PR #201**（`VISION_MALLOC_TUNING=1`：只给 sidecar 传 `MALLOC_ARENA_MAX=2`、
+  `MALLOC_MMAP_THRESHOLD_=131072`、`MALLOC_TRIM_THRESHOLD_=131072`）与 **PR #206**（`VISION_CACHE_MIB=256`：按图片 sha256 的 CPU LRU 嵌入缓存）。
+  补丁文件在 `execution/llm-profiles/20261215-tf-ds41-1214/recipe-patches/`；#206 的 README / local.sh.example 与一行 dry-run 日志因上下文偏移手工合入。
+  `local.sh` 新增两行（见本目录 `local.sh`）。
+- 生效方式：只在 worker 上重建 `dsv41-vision` 容器（参数与 `start.sh` 一致），**引擎未重启**；下次 `start.sh restart` 自动带上。
+  验证：同一张图第二次 `686 ms → 1 ms (cached)`，回答一致。
+- 两台主机按 gb10 现状清理：停用 multipathd（.service/.socket）、ModemManager、avahi-daemon（.service/.socket）、cups（.service/.socket/.path）、
+  cups-browsed，mask fwupd（含 refresh timer）；用户服务 mask pipewire（含 -pulse 与 socket）、wireplumber、filter-chain、gvfs-daemon、
+  snapd-desktop-integration。保留 `llm-metrics-adapter`（header 用户服务）与 snapd。Wi-Fi 此前已关。
+- 当时预测最坏点：rank 0 4.88 GiB、rank 1 4.21 GiB（memguard 2.5）；worker 空闲 MemAvailable 约 3.9 GiB，是两台中较紧的一台。
+
+## 2026-12-17 00:08–00:28 上游 PR #189（0081 含图前缀缓存）
+
+- 配方 `zig/patches-upstream/` 加入 `0081-dsv41-0081-image-prompt-cache.patch`，镜像 hash 变为 `132e8c093f4e`。
+- **复用 gb10 的成果**：镜像直接用 gb10 构建好的（`docker save | load`，在停服前传完），不在 fulander 构建；
+  `start.sh restart` 时 prepare 判定镜像已存在、两台一致，跳过构建与传输。AOT cubin 用 `--have` 增量补编，结果 `compiled: 0`。
+- 停服 19.5 分钟，几乎全部花在 `aot-needs` 枚举上（每个 rank 约 6 分钟，脚本每次都会重跑）。
+- 预测最坏点：header **5.57 GiB** / worker **4.18 GiB**（memguard 2.5）；加载后可用 7.3 / 6.1 GiB。vision 仍在 worker，带 malloc 调优。
+- 含图缓存验证（`execution/llm-profiles/20261215-tf-ds41-1214/bench/imgcache_check.py`）：追加轮 cached 51,040/51,079，首字 19.2 s → 0.4 s；
+  反例换图 cached 0；暗号 4/4 正确。
+- 回滚：删掉该补丁后 `bash ./start.sh restart`（旧镜像 `9138fe74f19f` 仍在两台）。

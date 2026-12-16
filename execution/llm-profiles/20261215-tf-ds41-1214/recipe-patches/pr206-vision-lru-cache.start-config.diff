@@ -1,0 +1,265 @@
+diff --git a/README.md b/README.md
+index fcbbf013..0209c266 100755
+--- a/README.md
++++ b/README.md
+@@ -115,7 +115,7 @@ Settings load in order: environment → `scripts/local.sh` → `.env` → defaul
+ | `POOL_TOKENS` | `1572864` | **Total shared FP8 MLA KV pool (1.5M tokens**, `1,790 B/token`, `2.62 GiB/rank`, `KV_SPLIT=0`) |
+ | `PARALLEL` | `4` | Concurrent streams sharing the 1.5M KV pool |
+ | `SESSIONS`, `SESSION_SLOTS` | `1`, `1` | Prefix KV caching across all `PARALLEL` live slots (`TF_DSV41_SESSION_SLOTS=1`, `256 MiB` RAM + `64 GiB` NVMe `/sessions`) |
+-| `VISION`, `VISION_ON_WORKER`, `VISION_MAX_IMAGES` | `1`, `0`, `50` | GPU vision/video sidecar (`dsv41-vision`, up to 50 images/video frames, 40K visual tokens; set `VISION_ON_WORKER=1` to run on the worker over CX7 and balance head/worker RAM) |
++| `VISION`, `VISION_ON_WORKER`, `VISION_MAX_IMAGES`, `VISION_CACHE_MIB` | `1`, `0`, `50`, `256` | GPU vision/video sidecar (`dsv41-vision`, up to 50 images/video frames, 40K visual tokens, 256 MiB bounded CPU LRU embedding cache (`0` disables); set `VISION_ON_WORKER=1` to run on the worker over CX7 and balance head/worker RAM) |
+ | `KV_SPLIT` | `0` | Replicated compressed MLA KV (`0` eliminates 8 KV exchanges/round) |
+ | `DRAFTS` | `1` | DSpark speculative decoding (`DSPARK_WIDTH=5`, `DSPARK_NARROW=3`, `DS_COMPACT=1`, `MARKOV_FP8=1`) |
+ | `COPY_DRAFTER`, `COPY_FIRST`, `PREDICTION` | `1`, `1`, `1` | Priced suffix copy-drafting, DSpark skip on copy hits, and OpenAI `prediction` support (`PREDICTION_MAX=65536`) |
+diff --git a/scripts/config.sh b/scripts/config.sh
+index ad83d262..202cc7ec 100755
+--- a/scripts/config.sh
++++ b/scripts/config.sh
+@@ -206,6 +206,7 @@ VISION_PORT="${VISION_PORT:-18950}"
+ VISION_ADDR="${VISION_ADDR:-}"
+ VISION_MAX_IMAGES="${VISION_MAX_IMAGES:-50}"
+ VISION_MAX_ROWS="${VISION_MAX_ROWS:-40000}"
++VISION_CACHE_MIB="${VISION_CACHE_MIB:-256}"
+ VISION_CONTAINER="${VISION_CONTAINER:-dsv41-vision}"
+ VISION_WAIT="${VISION_WAIT:-300}"
+ SECCOMP_IO_URING="${SECCOMP_IO_URING:-1}"
+diff --git a/scripts/local.sh.example b/scripts/local.sh.example
+index 5edc1d13..6b0e2f15 100755
+--- a/scripts/local.sh.example
++++ b/scripts/local.sh.example
+@@ -26,6 +26,7 @@ WORKER=user@192.0.2.2          # SSH target of the second Spark (key-based: ssh-
+ # VISION_ON_WORKER=0
+ # VISION_MAX_IMAGES=50
+ # VISION_MAX_ROWS=40000
++# VISION_CACHE_MIB=256           # bounded CPU LRU embedding cache in MiB (0 disables)
+ 
+ # Optional: Hugging Face cache / token (used by prepare.sh to download 1214 Engram shards 47 & 48).
+ # HF_CACHE=$HOME/.cache/huggingface
+diff --git a/start.sh b/start.sh
+index 29e179d4..387ae993 100755
+--- a/start.sh
++++ b/start.sh
+@@ -207,7 +207,7 @@ step 3 "Launch: container $CONTAINER_NAME, rank 1 on $(worker_host 1), then rank
+ if [[ "${VISION:-1}" == 1 ]]; then
+   if [[ "${VISION_ON_WORKER:-0}" == 1 ]]; then
+     if (( DRY )); then
+-      log "[dry-run] vision sidecar $VISION_CONTAINER on $(worker_host 1) ($VISION_BIND:$VISION_PORT, max_images=$VISION_MAX_IMAGES, max_rows=$VISION_MAX_ROWS)"
++      log "[dry-run] vision sidecar $VISION_CONTAINER on $(worker_host 1) ($VISION_BIND:$VISION_PORT, max_images=$VISION_MAX_IMAGES, max_rows=$VISION_MAX_ROWS, cache_mib=$VISION_CACHE_MIB)"
+     else
+       docker rm -f "$VISION_CONTAINER" >/dev/null 2>&1 || true
+       worker 1 "docker rm -f '$VISION_CONTAINER' >/dev/null 2>&1; mkdir -p \$HOME/.cache/dsv41-tensorfold/vision"
+@@ -220,7 +220,8 @@ if [[ "${VISION:-1}" == 1 ]]; then
+         --entrypoint python3 \
+         '$IMAGE' /vision/vision_encoder.py \
+           --model /model --host '$VISION_BIND' --port '$VISION_PORT' \
+-          --max-images '$VISION_MAX_IMAGES' --max-rows '$VISION_MAX_ROWS' >/dev/null" \
++          --max-images '$VISION_MAX_IMAGES' --max-rows '$VISION_MAX_ROWS' \
++          --cache-mib '$VISION_CACHE_MIB' >/dev/null" \
+         || die "could not start vision sidecar on $(worker_host 1)"
+       for _ in $(seq 1 "$VISION_WAIT"); do
+         worker 1 "ss -ltn 'sport = :$VISION_PORT' 2>/dev/null | grep -q LISTEN" && break
+@@ -231,7 +232,7 @@ if [[ "${VISION:-1}" == 1 ]]; then
+     fi
+   else
+     if (( DRY )); then
+-      log "[dry-run] vision sidecar $VISION_CONTAINER on $VISION_BIND:$VISION_PORT (max_images=$VISION_MAX_IMAGES, max_rows=$VISION_MAX_ROWS)"
++      log "[dry-run] vision sidecar $VISION_CONTAINER on $VISION_BIND:$VISION_PORT (max_images=$VISION_MAX_IMAGES, max_rows=$VISION_MAX_ROWS, cache_mib=$VISION_CACHE_MIB)"
+     else
+       docker rm -f "$VISION_CONTAINER" >/dev/null 2>&1 || true
+       worker 1 "docker rm -f '$VISION_CONTAINER' >/dev/null 2>&1; true" 2>/dev/null || true
+@@ -243,7 +244,8 @@ if [[ "${VISION:-1}" == 1 ]]; then
+         --entrypoint python3 \
+         "$IMAGE" /vision/vision_encoder.py \
+           --model /model --host "$VISION_BIND" --port "$VISION_PORT" \
+-          --max-images "$VISION_MAX_IMAGES" --max-rows "$VISION_MAX_ROWS" >/dev/null
++          --max-images "$VISION_MAX_IMAGES" --max-rows "$VISION_MAX_ROWS" \
++          --cache-mib "$VISION_CACHE_MIB" >/dev/null
+       for _ in $(seq 1 "$VISION_WAIT"); do
+         ss -ltn "sport = :$VISION_PORT" 2>/dev/null | grep -q LISTEN && break
+         sleep 1
+diff --git a/tools/vision/test_vision_cache.py b/tools/vision/test_vision_cache.py
+new file mode 100644
+index 00000000..bc122954
+--- /dev/null
++++ b/tools/vision/test_vision_cache.py
+@@ -0,0 +1,180 @@
++#!/usr/bin/env python3
++"""Unit tests for the bounded CPU LRU embedding cache in tools/vision/vision_encoder.py.
++
++Runs on plain host Python (no GPU, PyTorch, or Pillow required) by stubbing the
++torch/PIL/model imports around an isolated load of vision_encoder.py.
++"""
++
++import hashlib
++import importlib.util
++import sys
++import types
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++
++ENCODER_PATH = Path(__file__).resolve().with_name("vision_encoder.py")
++
++
++class _FakeTypes:
++    def __init__(self, n: int):
++        self._n = n
++
++    def numel(self) -> int:
++        return self._n
++
++
++class _FakeSpan:
++    def __init__(self, n: int, blob: bytes):
++        self.shape = (n, 5120)
++        self._blob = blob
++
++    def view(self, _dtype):
++        return self
++
++    def cpu(self):
++        return self
++
++    def numpy(self):
++        return self
++
++    def tobytes(self) -> bytes:
++        return self._blob
++
++
++def _load_encoder(argv):
++    """Load vision_encoder.py in isolation with lightweight torch/PIL stubs."""
++    fake_torch = types.ModuleType("torch")
++    fake_torch.int16 = "int16"
++    fake_torch.bfloat16 = "bfloat16"
++    fake_torch.inference_mode = lambda: (lambda fn: fn)
++    fake_torch.cuda = types.SimpleNamespace(
++        synchronize=lambda: None,
++        empty_cache=lambda: None,
++        memory_allocated=lambda: 0,
++    )
++    fake_nn = types.ModuleType("torch.nn")
++    fake_f = types.ModuleType("torch.nn.functional")
++    fake_f.scaled_dot_product_attention = lambda *a, **kw: None
++    fake_nn.functional = fake_f
++    fake_torch.nn = fake_nn
++
++    fake_pil = types.ModuleType("PIL")
++    fake_pil.Image = types.SimpleNamespace(MAX_IMAGE_PIXELS=0)
++
++    fake_ip = types.ModuleType("image_processor")
++    fake_vision = types.ModuleType("vision")
++    fake_vision.Aligner = object
++    fake_vision.ViT = object
++
++    stubs = {
++        "torch": fake_torch,
++        "torch.nn": fake_nn,
++        "torch.nn.functional": fake_f,
++        "PIL": fake_pil,
++        "image_processor": fake_ip,
++        "vision": fake_vision,
++    }
++    spec = importlib.util.spec_from_file_location("vision_encoder_under_test", ENCODER_PATH)
++    mod = importlib.util.module_from_spec(spec)
++    with patch.dict(sys.modules, stubs), patch.object(sys, "argv", ["vision_encoder.py", *argv]):
++        spec.loader.exec_module(mod)
++    return mod
++
++
++class VisionLruCacheTests(unittest.TestCase):
++    def _wire_stubs(self, mod, blob_size=400 << 10, rows=10):
++        encode_calls = []
++        empty_cache_calls = []
++        mod.fetch = lambda rec: rec["raw"]
++        mod.measure = lambda raw: (None, _FakeTypes(rows), (1, 1, 2, 4))
++
++        def fake_encode(_patches, _types, grid):
++            encode_calls.append(len(encode_calls) + 1)
++            payload = bytes([encode_calls[-1] & 0xFF]) * blob_size
++            return _FakeSpan(rows, payload), grid
++
++        mod.encode = fake_encode
++        mod.torch.cuda.synchronize = lambda: None
++        mod.torch.cuda.empty_cache = lambda: empty_cache_calls.append(1)
++        return encode_calls, empty_cache_calls
++
++    def test_hit_miss_lru_eviction_and_cuda_skip(self):
++        mod = _load_encoder(["--model", str(ENCODER_PATH.parent), "--cache-mib", "1"])
++        enc, cuda_flush = self._wire_stubs(mod, blob_size=400 << 10, rows=10)
++
++        # Cold miss -> encodes and flushes CUDA cache
++        out1, b1 = mod.handle({"images": [{"raw": b"imgA"}]})
++        self.assertEqual(len(enc), 1)
++        self.assertEqual(len(cuda_flush), 1)
++        self.assertEqual(len(b1), 400 << 10)
++        self.assertEqual(mod._cache_bytes, 400 << 10)
++
++        # Repeat -> cache hit, no ViT call, no CUDA flush, identical bytes & hash
++        out2, b2 = mod.handle({"images": [{"raw": b"imgA"}]})
++        self.assertEqual(len(enc), 1)
++        self.assertEqual(len(cuda_flush), 1)
++        self.assertEqual(b2, b1)
++        self.assertEqual(out2[0]["hash"], out1[0]["hash"])
++        self.assertEqual(out2[0]["rows"], 10)
++
++        # Second image fits inside 1 MiB (800 KiB total)
++        mod.handle({"images": [{"raw": b"imgB"}]})
++        self.assertEqual(len(enc), 2)
++        self.assertEqual(mod._cache_bytes, 800 << 10)
++
++        # Touch imgA so imgB becomes LRU; adding imgC (400 KiB) must evict imgB, keeping imgA + imgC
++        mod.handle({"images": [{"raw": b"imgA"}]})
++        self.assertEqual(len(enc), 2)
++        mod.handle({"images": [{"raw": b"imgC"}]})
++        self.assertEqual(len(enc), 3)
++        self.assertEqual(mod._cache_bytes, 800 << 10)
++        self.assertIn(hashlib.sha256(b"imgA").digest(), mod._cache)
++        self.assertNotIn(hashlib.sha256(b"imgB").digest(), mod._cache)
++        self.assertIn(hashlib.sha256(b"imgC").digest(), mod._cache)
++
++    def test_too_many_rows_enforced_on_cached_entries(self):
++        mod = _load_encoder(["--model", str(ENCODER_PATH.parent), "--cache-mib", "1"])
++        self._wire_stubs(mod, blob_size=100 << 10, rows=10)
++
++        mod.handle({"images": [{"raw": b"imgA"}, {"raw": b"imgB"}]})
++        with self.assertRaises(mod.TooManyRows):
++            mod.handle({"images": [{"raw": b"imgA"}, {"raw": b"imgB"}], "max_rows": 15})
++
++    def test_oversized_entry_does_not_exceed_cap_or_evict_cache(self):
++        mod = _load_encoder(["--model", str(ENCODER_PATH.parent), "--cache-mib", "1"])
++        enc, _ = self._wire_stubs(mod, blob_size=400 << 10, rows=10)
++
++        mod.handle({"images": [{"raw": b"small"}]})
++        self.assertEqual(mod._cache_bytes, 400 << 10)
++
++        # Switch stub to return a 2 MiB blob (> 1 MiB cap)
++        def huge_encode(_p, _t, grid):
++            enc.append(len(enc) + 1)
++            return _FakeSpan(10, b"\xaa" * (2 << 20)), grid
++
++        mod.encode = huge_encode
++        _, blob = mod.handle({"images": [{"raw": b"huge"}]})
++        self.assertEqual(len(blob), 2 << 20)
++        # Existing entry retained, oversized entry not cached, byte count unchanged
++        self.assertIn(hashlib.sha256(b"small").digest(), mod._cache)
++        self.assertNotIn(hashlib.sha256(b"huge").digest(), mod._cache)
++        self.assertEqual(mod._cache_bytes, 400 << 10)
++
++    def test_zero_cache_mib_disables_cache(self):
++        mod = _load_encoder(["--model", str(ENCODER_PATH.parent), "--cache-mib", "0"])
++        enc, _ = self._wire_stubs(mod, blob_size=100 << 10, rows=10)
++
++        mod.handle({"images": [{"raw": b"same"}]})
++        mod.handle({"images": [{"raw": b"same"}]})
++        self.assertEqual(len(enc), 2)
++        self.assertEqual(len(mod._cache), 0)
++        self.assertEqual(mod._cache_bytes, 0)
++
++    def test_negative_cache_mib_clamps_to_disabled(self):
++        mod = _load_encoder(["--model", str(ENCODER_PATH.parent), "--cache-mib", "-5"])
++        self.assertEqual(mod._cache_max_bytes, 0)
++
++
++if __name__ == "__main__":
++    unittest.main()
