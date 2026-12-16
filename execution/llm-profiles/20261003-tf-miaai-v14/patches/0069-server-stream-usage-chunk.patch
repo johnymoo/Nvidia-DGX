@@ -1,0 +1,21 @@
+--- tensorfold/cuda/http.py
++++ tensorfold/cuda/http.py
+@@ -189,9 +189,16 @@
+                                                            "arguments": call["function"]["arguments"]}}]})
+                 end = chunk({}, result["finish"])
+                 end["tensorfold"] = result["stats"]
+-                end["usage"] = usage_of(result)          # every stream, as the Mac server's: clients count from it
++                # local patch 0069 (gb10): usage as OpenAI's usage-only chunk (choices: []) instead of riding the
++                # finish chunk. litellm's streaming accounting (1.96.2) drops usage on the finish chunk, recounting
++                # tokens itself and losing prompt_tokens_details.cached_tokens (ashhart/TensorFold#216; fixed
++                # upstream in 0.6.3 -- drop this patch when the recipe's engine reaches it).
++                usage_chunk = chunk({}, None)
++                usage_chunk["choices"] = []
++                usage_chunk["usage"] = usage_of(result)
+                 try:
+-                    self.wfile.write(f"data: {json.dumps(end)}\n\ndata: [DONE]\n\n".encode())
++                    self.wfile.write(
++                        f"data: {json.dumps(end)}\n\ndata: {json.dumps(usage_chunk)}\n\ndata: [DONE]\n\n".encode())
+                     self.wfile.flush()
+                 except (BrokenPipeError, ConnectionResetError):
+                     pass

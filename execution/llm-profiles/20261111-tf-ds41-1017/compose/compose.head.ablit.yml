@@ -1,0 +1,41 @@
+# rank 0 (head) -- ABLIT variant: the grafted checkpoint (104 tensors) under
+# $DATA_SUB/checkpoint, prepared by scripts/prepare.sh with ABLIT=1 (overlay
+# drowzeys/keys-DeepSeek-V4.1-Flash-1017-Abliterated @ 0bdc2036, Mia EAQ v1 pack).
+# Serves /hf/tensorfold-dsv41/45ee5d0f-ablit-0bdc2036/model; everything else identical
+# to compose.head.yml. Selected by compose-up.sh when ABLIT=1.
+services:
+  rank:
+    container_name: dsv41-1017-exl3-tf
+    image: tensorfold-dsv41:exl3-tp2-8a98ae503d85
+    network_mode: host
+    ipc: host
+    gpus: all
+    devices:
+      - /dev/infiniband
+    cap_add:
+      - IPC_LOCK
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    restart: "no"
+    labels:
+      tf.recipe.ablit: "1@0bdc2036113c4fdda38ef6005b3cbc0bc0dfa0f0"
+      tf.recipe.port: "off"
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    env_file:
+      - tf-rank.env
+      - tf-head-ablit.env
+    volumes:
+      - /home/chriswang/.cache/huggingface:/hf:ro
+      - /home/chriswang/.cache/dsv41-tensorfold-spill:/spill
+    command: >-
+      tensorfold-native serve
+      /hf/tensorfold-dsv41/45ee5d0f-ablit-0bdc2036/model
+      --backend cuda --host 0.0.0.0 --port 8890 --name DeepSeek-V4.1-Flash-1017
+      --context ${TF_CONTEXT:-524288}
+      --parallel 4 --max-tokens 32768 --temperature 1.0 --top-p 0.95 --top-k 20 --thinking
+      --spill-dir /spill --spill-gib 64 --spill-min-free-gib 50 --spill-min-tokens 8192

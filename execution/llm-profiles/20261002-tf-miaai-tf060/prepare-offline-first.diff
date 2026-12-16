@@ -1,0 +1,7 @@
+144a145,150
+>   # local adaptation 2026-10-02 (gb10): offline first -- a pinned snapshot already in the cache skips the Hub
+>   # entirely; otherwise each prepare run burns ~2-3 min per repo on a connect timeout (no direct route here)
+>   if [[ -n "$pin" && -f "$dir/snapshots/$pin/config.json" ]]; then
+>     log "$id @ ${pin:0:8}: pinned snapshot already in the local cache, skipping the Hub"
+>     continue
+>   fi

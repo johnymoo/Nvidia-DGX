@@ -1,0 +1,167 @@
+{
+  "phase": "prose-c1",
+  "health_code": 200,
+  "health_body": "",
+  "runs": [
+    {
+      "http": 200,
+      "ttft_s": 0.23465123306959867,
+      "wall_s": 12.267781040049158,
+      "decode_s": 12.03312980697956,
+      "tok_s": 33.15845556395217,
+      "delivered_tok_s": 32.605733562913116,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and deletion. Let's build up an understanding from the ground up.\n\n---\n\n## 1. The Core Idea\n\nA hash map lets you associate a **key** (e.g., a string like `\"apple\"`) with a **value** (e.g., `3`). The goal is ",
+      "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and deletion. Let's build up an understanding from the ground up.\n\n---\n\n## 1. The Core Idea\n\nA hash map lets you associate a **key** (e.g., a string like `\"apple\"`) with a **value** (e.g., `3`). The goal is to find where a value lives in memory *without searching* \u2014 instead, we **compute** its location directly from the key.\n\nThe two essential components are:\n\n1. **A hash function** \u2014 converts a key into an integer.\n2. **An array (the \"bucket array\")** \u2014 where the data is actually stored.\n\n---\n\n## 2. Step-by-Step: Storing a Value\n\nSuppose we want to execute `map.put(\"apple\", 3)`.\n\n### Step 1: Hash the key\nThe hash function takes the key and produces an integer, called the **hash code**. For a string, a common approach is polynomial rolling:\n\n```\nhash(\"apple\") = (97\u00b731\u2074 + 112\u00b731\u00b3 + 112\u00b731\u00b2 + 108\u00b731 + 101) mod 2\u00b3\u00b2\n```\n\n(97, 112, 108, 101 are ASCII codes for 'a', 'p', 'l', 'e'.)\n\nThis produces some large number, say `hash = 3,819,779,432`.\n\n### Step 2: Map the hash to an array index\nThe bucket array might have, say, 16 slots (indices 0\u201315). We convert the hash into a valid index using the **modulus** operation:\n\n```\nindex = hash mod array_size\n      = 3,819,779,432 mod ",
+      "text_len": 1378,
+      "usage": {
+        "prompt_tokens": 33,
+        "total_tokens": 433,
+        "completion_tokens": 400
+      },
+      "spec": {
+        "drafts": 130,
+        "draft_tokens": 518,
+        "accepted": 270,
+        "accept_ratio": 0.5212,
+        "accepted_per_step": 2.077,
+        "pos": [
+          0.8462,
+          0.5385,
+          0.3538,
+          0.2692,
+          0.0462,
+          0.0154,
+          0.0077
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.3079147880198434,
+      "wall_s": 12.363137139938772,
+      "decode_s": 12.055222351918928,
+      "tok_s": 33.09768898094923,
+      "delivered_tok_s": 32.3542475888107,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and deletion. Let's build up an understanding from the ground up.\n\n---\n\n## 1. The Core Concept\n\nA hash map stores data as **key-value pairs**. Instead of searching through data linearly (like an array or lin",
+      "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and deletion. Let's build up an understanding from the ground up.\n\n---\n\n## 1. The Core Concept\n\nA hash map stores data as **key-value pairs**. Instead of searching through data linearly (like an array or linked list), a hash map computes *exactly where* a value should be stored using a mathematical function.\n\nThe key components are:\n\n- **Keys**: Unique identifiers (e.g., `\"apple\"`, `42`, a user ID)\n- **Values**: The data associated with each key (e.g., a price, a name)\n- **Buckets**: Slots in an underlying array where entries are stored\n- **Hash function**: Converts a key into an array index\n\n---\n\n## 2. The Hash Function\n\nThe hash function is the heart of the hash map. It takes a key of any type and produces an integer, which is then mapped to a valid array index.\n\n### Step-by-step process:\n\n**Step 1: Compute the hash code.**\nThe key is converted into a large integer. For example, in Java, `\"cat\".hashCode()` might produce `98262`. This is based on the characters and their positions:\n\n```\nhash = 0\nfor each character c in \"cat\":\n    hash = 31 * hash + ASCII(c)\n\nhash = 31 * (31 * (31 * 0 + 99) + 97) + 116\n     = 31 * (31 * 99 + 97) + 116\n     = 31 * 3166 + 116\n     = 98262\n```\n\n**Step 2: Map the hash code to an index.**\nSince the hash code can be any integer but the bucket array has a",
+      "text_len": 1495,
+      "usage": {
+        "prompt_tokens": 33,
+        "total_tokens": 433,
+        "completion_tokens": 400
+      },
+      "spec": {
+        "drafts": 130,
+        "draft_tokens": 515,
+        "accepted": 272,
+        "accept_ratio": 0.5282,
+        "accepted_per_step": 2.092,
+        "pos": [
+          0.8385,
+          0.5615,
+          0.3846,
+          0.2385,
+          0.0385,
+          0.0154,
+          0.0154
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.22454778593964875,
+      "wall_s": 13.722190005006269,
+      "decode_s": 13.49764221906662,
+      "tok_s": 29.560718348007256,
+      "delivered_tok_s": 29.149866009293557,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and deletion. Let's build up an understanding from the ground up.\n\n---\n\n## 1. The Core Concept\n\nA hash map stores data as **key-value pairs**. You provide a key (e.g., `\"username\"`), and the map retrieves th",
+      "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides near-constant-time lookup, insertion, and deletion. Let's build up an understanding from the ground up.\n\n---\n\n## 1. The Core Concept\n\nA hash map stores data as **key-value pairs**. You provide a key (e.g., `\"username\"`), and the map retrieves the associated value (e.g., `\"alice\"`).\n\nThe fundamental challenge: how do you find a value instantly without searching through all entries? The answer is to **compute where the value should live** based on the key itself. This is done via a **hash function**.\n\n### The Key Components\n\n1. **An array of \"buckets\"** \u2014 the underlying storage. Each slot in the array is a bucket that can hold one or more entries.\n2. **A hash function** \u2014 converts a key into an integer.\n3. **An index-mapping step** \u2014 converts that integer into a valid array index.\n\n---\n\n## 2. Step-by-Step: Insertion\n\nLet's walk through inserting `put(\"apple\", 5)` into a hash map with 8 buckets.\n\n### Step 1: Hash the key\nThe hash function takes the key and produces an integer (the *hash code*). For a string like `\"apple\"`, a common approach is polynomial hashing:\n\n```\nhash(\"apple\") = 0\nfor each character c in \"apple\":\n    hash = (hash * 31 + code(c)) mod 2^32\n```\n\nSuppose this yields `hash = 93029210`.\n\n**Why 31?** It's an odd prime; multiplying by primes spreads bits well and 31 can be optimized to `(x << 5) - x` in hardware. (Java uses this exact scheme.)\n\n### Step 2: Map the hash to",
+      "text_len": 1560,
+      "usage": {
+        "prompt_tokens": 33,
+        "total_tokens": 433,
+        "completion_tokens": 400
+      },
+      "spec": {
+        "drafts": 141,
+        "draft_tokens": 546,
+        "accepted": 259,
+        "accept_ratio": 0.4744,
+        "accepted_per_step": 1.837,
+        "pos": [
+          0.7943,
+          0.539,
+          0.2695,
+          0.1915,
+          0.0284,
+          0.0071,
+          0.0071
+        ]
+      }
+    }
+  ],
+  "ts": 1790495384.4805632,
+  "prompt": "hashmap-prose",
+  "thinking": false,
+  "temperature": 0,
+  "tok_s_median": 33.09768898094923,
+  "tok_s_min": 29.560718348007256,
+  "tok_s_max": 33.15845556395217,
+  "ttft_median_s": 0.23465123306959867,
+  "completion_tokens_median": 400.0,
+  "accept_ratio_median": 0.5212,
+  "accepted_per_step_median": 2.077,
+  "any_nan": false,
+  "coherence": {
+    "paris": {
+      "ok": true,
+      "text": "Paris",
+      "http": 200
+    },
+    "cmp": {
+      "ok": true,
+      "text": "Yes. 9.9 is greater than 9.11 because 9.90 exceeds 9.11 when compared at the same decimal precision.",
+      "http": 200
+    },
+    "sky": {
+      "ok": true,
+      "text": "The sky-blue color of the morning sky stretched endlessly above the quiet hills.",
+      "http": 200
+    },
+    "nan": false
+  },
+  "coherent": true,
+  "health_code_after": 200,
+  "short_after": {
+    "http": 200,
+    "ttft_s": 0.3267330069793388,
+    "wall_s": 0.5425480280537158,
+    "decode_s": 0.215815021074377,
+    "tok_s": 32.43518437758588,
+    "delivered_tok_s": 14.7452383684785,
+    "completion_tokens": 8,
+    "prompt_tokens": 33,
+    "finish_reason": "length",
+    "nan": false,
+    "text_head": "# How a Hash Map Works: A",
+    "text": "# How a Hash Map Works: A",
+    "text_len": 25,
+    "usage": {
+      "prompt_tokens": 33,
+      "total_tokens": 41,
+      "completion_tokens": 8
+    }
+  }
+}

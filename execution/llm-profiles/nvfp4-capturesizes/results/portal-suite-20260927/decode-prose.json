@@ -1,0 +1,195 @@
+{
+  "phase": "prose-c1",
+  "health_code": 200,
+  "health_body": "{\"data\":[{\"id\":\"qwen3.8-27b\",\"object\":\"model\",\"created\":1677610602,\"owned_by\":\"openai\"},{\"id\":\"deepseek-v4-flash-0731\",\"object\":\"model\",\"created\":1677610602,\"owned_by\":\"openai\"},{\"id\":\"GLM-5.3-Flash-EXL3\",\"object\":\"model\",\"created\":1677610602,\"owned_by\":\"openai\"},{\"id\":\"deepseek-v4-flash\",\"object\":\"model\",\"created\":1677610602,\"owned_by\":\"openai\",\"mode\":\"chat\",\"max_input_tokens\":1000000,\"max_output_tokens\":393216}],\"object\":\"list\"}",
+  "runs": [
+    {
+      "http": 200,
+      "ttft_s": 0.27141713351011276,
+      "wall_s": 11.903139606118202,
+      "decode_s": 11.63172247260809,
+      "tok_s": 34.302744149855506,
+      "delivered_tok_s": 33.60457939974092,
+      "completion_tokens": 400,
+      "prompt_tokens": 39,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Basic concept and operation\n2. Collision handling\n3. Resizing\n4. Time complexity\n\nThis is a technical educational request. The user explicitly asked for \"detailed step-by-step\" and \"thorough\" \u2014 so a long, comprehensive response is appropriate here. This is one of those cases where length is warranted because the u",
+      "text": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Basic concept and operation\n2. Collision handling\n3. Resizing\n4. Time complexity\n\nThis is a technical educational request. The user explicitly asked for \"detailed step-by-step\" and \"thorough\" \u2014 so a long, comprehensive response is appropriate here. This is one of those cases where length is warranted because the user explicitly requested depth.\n\nLet me plan out the structure:\n\n1. **What is a hash map?** \u2014 High-level concept: key-value storage with O(1) average access\n2. **Core components** \u2014 hash function, buckets/array, load factor\n3. **Step-by-step operation:**\n   - Insertion (put)\n   - Lookup (get)\n   - Deletion\n4. **Hash functions** \u2014 what makes a good one, examples (division method, multiplication method, how real languages do it)\n5. **Collision handling** \u2014 the main approaches:\n   - Separate chaining (linked lists, treeification in Java 8+)\n   - Open addressing (linear probing, quadratic probing, double hashing)\n   - Robin Hood hashing (maybe mention briefly)\n   - Cuckoo hashing (maybe mention briefly)\n6. **Resizing** \u2014 when, how, rehashing, why it's amortized O(1)\n7. **Load factor** \u2014 definition, typical values, why it matters\n8. **Time complexity analysis** \u2014 average vs worst case, amortized analysis\n9. **Space complexity**\n10. **Real-world implementations** \u2014 Python dict, Java HashMap, etc. (brief)\n11. **Common pitfalls** \u2014 mutable keys, poor hash functions, adversarial inputs (hash flooding)\n\nLet me think through the technical details carefully to make sure I'm accurate:\n\n**Basic operation:**\n- A hash map stores key-value pairs\n- Internally it has an array of \"buckets\" (or",
+      "text_len": 1694,
+      "usage": {
+        "completion_tokens": 400,
+        "prompt_tokens": 39,
+        "total_tokens": 439,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 0,
+        "draft_tokens": 0,
+        "accepted": 0,
+        "accept_ratio": null,
+        "accepted_per_step": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.2931141257286072,
+      "wall_s": 11.57890022546053,
+      "decode_s": 11.285786099731922,
+      "tok_s": 35.3542054114846,
+      "delivered_tok_s": 34.545595195686275,
+      "completion_tokens": 400,
+      "prompt_tokens": 39,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The user explicitly asked for \"detailed step-by-step\" and \"thorough\" \u2014 so a long, comprehensive response is appropriate here. This is one of those cases where length is warranted because the user explicitly requested depth.",
+      "text": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The user explicitly asked for \"detailed step-by-step\" and \"thorough\" \u2014 so a long, comprehensive response is appropriate here. This is one of those cases where length is warranted because the user explicitly requested depth.\n\nLet me plan out the structure of this explanation:\n\n1. **What is a hash map?** \u2014 High-level concept, the problem it solves\n2. **Core components** \u2014 Hash function, buckets/array, key-value pairs\n3. **Step-by-step operation of insertion** \u2014 Walk through the mechanics\n4. **Hash functions** \u2014 What makes a good one, examples\n5. **Collisions** \u2014 Why they happen (pigeonhole principle), then collision resolution strategies:\n   - Separate chaining (linked lists, and tree-ification like Java 8)\n   - Open addressing (linear probing, quadratic probing, double hashing)\n   - Robin Hood hashing (maybe brief mention)\n   - Cuckoo hashing (brief mention)\n6. **Load factor and resizing** \u2014 Why resize, how rehashing works, amortized analysis\n7. **Time complexity analysis** \u2014 Average vs worst case, why average is O(1), amortized analysis of insertion\n8. **Deletion** \u2014 Special considerations, especially tombstones in open addressing\n9. **Practical considerations** \u2014 Maybe briefly: hash function quality, adversarial inputs (hash flooding), language implementations (Java, Python)\n\nLet me think through the technical details carefully to make sure I'm accurate:\n\n**Basic mechanics:**\n- A hash map stores key-value pairs\n- Internally it has an array of \"buckets\" or \"slots\"\n- A hash function converts a key into an integer\n- That integer is mapped to an array index, typically via `index = hash(key",
+      "text_len": 1790,
+      "usage": {
+        "completion_tokens": 400,
+        "prompt_tokens": 39,
+        "total_tokens": 439,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 0,
+        "draft_tokens": 0,
+        "accepted": 0,
+        "accept_ratio": null,
+        "accepted_per_step": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.29916951060295105,
+      "wall_s": 12.130670435726643,
+      "decode_s": 11.831500925123692,
+      "tok_s": 33.72353199522982,
+      "delivered_tok_s": 32.97426981627825,
+      "completion_tokens": 400,
+      "prompt_tokens": 39,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The person wants depth and thoroughness. Let me think about what a truly comprehensive explanation of hash maps should cover:\n\n**Core concepts to cover:**\n\n1. **What is a hash map?** - The fundamental abstraction: key-value",
+      "text": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handling\n2. Resizing\n3. Time complexity\n\nThis is a technical educational request. The person wants depth and thoroughness. Let me think about what a truly comprehensive explanation of hash maps should cover:\n\n**Core concepts to cover:**\n\n1. **What is a hash map?** - The fundamental abstraction: key-value storage with O(1) average access. The problem it solves: arrays give O(1) access by index, but we want O(1) access by arbitrary keys.\n\n2. **The hash function** - The heart of the data structure:\n   - What it does: maps arbitrary keys to integers, then to bucket indices\n   - Properties of good hash functions: deterministic, uniform distribution, fast computation, avalanche effect\n   - Hash functions for different types: integers (identity or multiplicative), strings (polynomial rolling hash, djb2, FNV-1a), objects (field combination)\n   - Java's hashCode() + supplementary hash function example\n   - The difference between the hash code and the bucket index (hash % capacity or hash & (capacity-1))\n\n3. **The underlying array and buckets** - \n   - Buckets/slots concept\n   - Mapping hash to index: modulo vs bit masking (why capacities are powers of 2 in many implementations)\n   - Load factor concept\n\n4. **Collision handling** - Two main strategies:\n   \n   **Separate chaining:**\n   - Each bucket holds a list (linked list or dynamic array) of entries\n   - Insert: hash, index, append to chain\n   - Lookup: hash, index, walk chain comparing keys with equals()\n   - Why we need equals() comparison even with same hash \u2014 hash collisions vs key equality\n   - Java 8 optimization: treeify chains to red-black trees when chain length > 8 (TREEIFY_THRESHOLD)\n",
+      "text_len": 1761,
+      "usage": {
+        "completion_tokens": 400,
+        "prompt_tokens": 39,
+        "total_tokens": 439,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 0,
+        "draft_tokens": 0,
+        "accepted": 0,
+        "accept_ratio": null,
+        "accepted_per_step": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "ts": 1790498815.2599428,
+  "prompt": "hashmap-prose",
+  "thinking": false,
+  "temperature": 0,
+  "tok_s_median": 34.302744149855506,
+  "tok_s_min": 33.72353199522982,
+  "tok_s_max": 35.3542054114846,
+  "ttft_median_s": 0.2931141257286072,
+  "completion_tokens_median": 400.0,
+  "accept_ratio_median": null,
+  "accepted_per_step_median": null,
+  "any_nan": false,
+  "coherence": {
+    "paris": {
+      "ok": true,
+      "text": "The user is asking a simple factual question: what is the capital of France? They want a one-word answer.\n\nThe answer is Paris. The user explicitly asked for one word, so I should just say \"Paris\" with no additional text.Paris",
+      "http": 200
+    },
+    "cmp": {
+      "ok": false,
+      "text": "The user is asking whether 9.9 is greater than 9.11. This is a classic question that trips up people (and AI models) because of how decimals work.\n\nLet me think carefully:\n- 9.9 =",
+      "http": 200
+    },
+    "sky": {
+      "ok": true,
+      "text": "The user wants one sentence about a sky-blue color. This is a simple creative writing request. I should write a single, well-crafted sentence that describes or evokes the sky-blue color. Let me think of something evocative and",
+      "http": 200
+    },
+    "nan": false
+  },
+  "coherent": false,
+  "health_code_after": 200,
+  "short_after": {
+    "http": 200,
+    "ttft_s": 0.28662869334220886,
+    "wall_s": 0.6039528697729111,
+    "decode_s": 0.3173241764307022,
+    "tok_s": 22.05946007246212,
+    "delivered_tok_s": 13.246066705516334,
+    "completion_tokens": 8,
+    "prompt_tokens": 39,
+    "finish_reason": "length",
+    "nan": false,
+    "text_head": "The user wants a detailed, thorough explanation",
+    "text": "The user wants a detailed, thorough explanation",
+    "text_len": 47,
+    "usage": {
+      "completion_tokens": 8,
+      "prompt_tokens": 39,
+      "total_tokens": 47,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "created_cache_tokens": 0
+      }
+    }
+  }
+}

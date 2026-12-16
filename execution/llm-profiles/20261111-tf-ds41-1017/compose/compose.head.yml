@@ -1,0 +1,40 @@
+# rank 0 (head gb10) -- tensorfold-native serve, OpenAI API on :8890
+# Pinned from upstream start.sh (MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks @ c7f2b85) with
+# scripts/local.sh (PORT=8890, CONTEXT=524288, PARALLEL=4). Launched only via ../compose-up.sh.
+# Engram tables read from the head's HF cache snapshot (local NVMe; HEAD_ENGRAM_DIR left empty).
+services:
+  rank:
+    container_name: dsv41-1017-exl3-tf
+    image: tensorfold-dsv41:exl3-tp2-8a98ae503d85
+    network_mode: host
+    ipc: host
+    gpus: all
+    devices:
+      - /dev/infiniband
+    cap_add:
+      - IPC_LOCK
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    restart: "no"
+    labels:
+      tf.recipe.ablit: "0"
+      tf.recipe.port: "off"
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    env_file:
+      - tf-rank.env
+      - tf-head.env
+    volumes:
+      - /home/chriswang/.cache/huggingface:/hf:ro
+      - /home/chriswang/.cache/dsv41-tensorfold-spill:/spill
+    command: >-
+      tensorfold-native serve
+      /hf/tensorfold-dsv41/45ee5d0f/model
+      --backend cuda --host 0.0.0.0 --port 8890 --name DeepSeek-V4.1-Flash-1017
+      --context ${TF_CONTEXT:-524288}
+      --parallel 4 --max-tokens 32768 --temperature 1.0 --top-p 0.95 --top-k 20 --thinking
+      --spill-dir /spill --spill-gib 64 --spill-min-free-gib 50 --spill-min-tokens 8192

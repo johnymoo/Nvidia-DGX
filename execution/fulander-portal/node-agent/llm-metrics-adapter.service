@@ -1,0 +1,11 @@
+[Unit]
+Description=LLM metrics adapter (engine -> dashboard contract)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/llm-metrics-adapter/adapter.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

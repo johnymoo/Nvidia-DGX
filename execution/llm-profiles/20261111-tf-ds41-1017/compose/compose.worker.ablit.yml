@@ -1,0 +1,52 @@
+# rank 1 (worker) -- ABLIT variant: rank-cache dir carries the -ablit-0bdc2036 suffix
+# (config.sh keeps stock and abliterated weight files separate); Engram unchanged.
+# Selected by compose-up.sh when ABLIT=1.
+services:
+  rank:
+    container_name: dsv41-1017-exl3-tf
+    image: tensorfold-dsv41:exl3-tp2-8a98ae503d85
+    network_mode: host
+    ipc: host
+    gpus: all
+    devices:
+      - /dev/infiniband
+    cap_add:
+      - IPC_LOCK
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    restart: "no"
+    labels:
+      tf.recipe.ablit: "1@0bdc2036113c4fdda38ef6005b3cbc0bc0dfa0f0"
+      tf.recipe.port: "off"
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
+    env_file:
+      - tf-rank.env
+    environment:
+      # spill tier identity: the ablit overlay weights (engine requires it with the tier on;
+      # rank 1 reads env only, must match tf-head-ablit.env exactly or the pair refuses)
+      TF_DS_MODEL_REVISION: "Mia-AiLab/DeepSeek-V4.1-Flash-1017-EXL3-EAQ-v1-2.9-bpw@45ee5d0fd106c94a3d77f721e09cbb2f50e5a16b,quant=exl3-2.9bpw,ablit=1@0bdc2036113c4fdda38ef6005b3cbcbc0bc0dfa0f0"
+    volumes:
+      - hf:/hf:ro
+      - /home/admin/.cache/dsv41-tensorfold/engram-1bae0e10:/engram:ro
+      - /home/admin/.cache/dsv41-tensorfold/rank-cache-45ee5d0f-ablit-0bdc2036:/rank-cache:ro
+      - /home/admin/.cache/dsv41-tensorfold-spill:/spill
+    command: >-
+      tf-dsv41-lanes
+      /hf/tensorfold-dsv41/45ee5d0f-ablit-0bdc2036/checkpoint
+      /rank-cache 1 2 192.168.192.181 29620
+      /hf/tensorfold-dsv41/kit-abe07c7d/kit
+      --engram /engram
+      --token-map /hf/tensorfold-dsv41/45ee5d0f-ablit-0bdc2036/dsv41_token_map.json
+      --pool 1581056
+      --streams 4 --drafts 1 --graphs 1 --side 1 --prefetch 1 --aio 1 --graph-cap 128
+      --rdma rocep1s0f0
+
+volumes:
+  hf:
+    external: true
+    name: dsv41-1017-exl3-hf

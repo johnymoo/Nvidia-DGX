@@ -1,0 +1,151 @@
+{
+  "prompt": "prose",
+  "concurrency": 4,
+  "runs": [
+    {
+      "run": 1,
+      "wall_s": 24.495,
+      "success": 4,
+      "errors": 0,
+      "aggregate_tok_s": 65.32,
+      "median_ttft_s": 0.714,
+      "median_tok_s": 16.98,
+      "streams": [
+        {
+          "ttft_s": 0.714,
+          "wall_s": 24.493,
+          "completion_tokens": 400,
+          "tok_s": 16.78,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Basic concept a",
+          "error": null
+        },
+        {
+          "ttft_s": 0.719,
+          "wall_s": 24.134,
+          "completion_tokens": 400,
+          "tok_s": 17.04,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handl",
+          "error": null
+        },
+        {
+          "ttft_s": 0.316,
+          "wall_s": 23.89,
+          "completion_tokens": 400,
+          "tok_s": 16.93,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handl",
+          "error": null
+        },
+        {
+          "ttft_s": 0.715,
+          "wall_s": 23.888,
+          "completion_tokens": 400,
+          "tok_s": 17.22,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handl",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "wall_s": 23.726,
+      "success": 4,
+      "errors": 0,
+      "aggregate_tok_s": 67.44,
+      "median_ttft_s": 0.694,
+      "median_tok_s": 17.47,
+      "streams": [
+        {
+          "ttft_s": 0.307,
+          "wall_s": 23.233,
+          "completion_tokens": 400,
+          "tok_s": 17.4,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handl",
+          "error": null
+        },
+        {
+          "ttft_s": 0.692,
+          "wall_s": 23.724,
+          "completion_tokens": 400,
+          "tok_s": 17.32,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how a hash map works, including:\n1. Collision han",
+          "error": null
+        },
+        {
+          "ttft_s": 0.697,
+          "wall_s": 22.678,
+          "completion_tokens": 400,
+          "tok_s": 18.15,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handl",
+          "error": null
+        },
+        {
+          "ttft_s": 0.698,
+          "wall_s": 23.452,
+          "completion_tokens": 400,
+          "tok_s": 17.54,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how a hash map works, including:\n1. Collision han",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "wall_s": 24.25,
+      "success": 4,
+      "errors": 0,
+      "aggregate_tok_s": 65.98,
+      "median_ttft_s": 0.691,
+      "median_tok_s": 17.05,
+      "streams": [
+        {
+          "ttft_s": 0.702,
+          "wall_s": 24.031,
+          "completion_tokens": 400,
+          "tok_s": 17.1,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how a hash map works, including:\n1. Collision han",
+          "error": null
+        },
+        {
+          "ttft_s": 0.309,
+          "wall_s": 24.248,
+          "completion_tokens": 400,
+          "tok_s": 16.67,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handl",
+          "error": null
+        },
+        {
+          "ttft_s": 0.695,
+          "wall_s": 24.151,
+          "completion_tokens": 400,
+          "tok_s": 17.01,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Collision handl",
+          "error": null
+        },
+        {
+          "ttft_s": 0.686,
+          "wall_s": 23.778,
+          "completion_tokens": 400,
+          "tok_s": 17.28,
+          "finish_reason": "length",
+          "text_head": "The user wants a detailed, thorough explanation of how hash maps work, including:\n1. Basic concept a",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "median_aggregate_tok_s": 65.98,
+    "median_stream_tok_s": 17.05
+  }
+}

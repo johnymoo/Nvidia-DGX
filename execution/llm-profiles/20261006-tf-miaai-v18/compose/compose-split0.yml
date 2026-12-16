@@ -1,0 +1,8 @@
+# SPLIT=0 retry override (issue #36: first NCCL connect can fail with SPLIT=1 ~50% of the time).
+# compose-up.sh adds this with a second -f on the third attempt; same service key `rank` as both
+# base files, so one override works for head and worker.
+services:
+  rank:
+    environment:
+      TF_GLM_HC_SPLIT: "0"
+      TF_GLM_PREFILL_OVERLAP: "0"

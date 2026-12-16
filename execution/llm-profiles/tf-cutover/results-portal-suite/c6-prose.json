@@ -1,0 +1,205 @@
+{
+  "prompt": "prose",
+  "concurrency": 6,
+  "runs": [
+    {
+      "run": 1,
+      "wall_s": 16.716,
+      "success": 6,
+      "errors": 0,
+      "aggregate_tok_s": 142.14,
+      "median_ttft_s": 0.707,
+      "median_tok_s": 24.7,
+      "streams": [
+        {
+          "ttft_s": 0.716,
+          "wall_s": 16.707,
+          "completion_tokens": 396,
+          "tok_s": 24.7,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.266,
+          "wall_s": 15.309,
+          "completion_tokens": 396,
+          "tok_s": 26.26,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.704,
+          "wall_s": 16.706,
+          "completion_tokens": 396,
+          "tok_s": 24.68,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.715,
+          "wall_s": 16.701,
+          "completion_tokens": 396,
+          "tok_s": 24.71,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.71,
+          "wall_s": 16.704,
+          "completion_tokens": 396,
+          "tok_s": 24.7,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.702,
+          "wall_s": 16.675,
+          "completion_tokens": 396,
+          "tok_s": 24.73,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "wall_s": 17.534,
+      "success": 6,
+      "errors": 0,
+      "aggregate_tok_s": 135.51,
+      "median_ttft_s": 0.79,
+      "median_tok_s": 24.27,
+      "streams": [
+        {
+          "ttft_s": 0.353,
+          "wall_s": 17.532,
+          "completion_tokens": 396,
+          "tok_s": 22.99,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.802,
+          "wall_s": 17.08,
+          "completion_tokens": 396,
+          "tok_s": 24.27,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.788,
+          "wall_s": 17.063,
+          "completion_tokens": 396,
+          "tok_s": 24.27,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.797,
+          "wall_s": 17.061,
+          "completion_tokens": 396,
+          "tok_s": 24.29,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.79,
+          "wall_s": 17.144,
+          "completion_tokens": 396,
+          "tok_s": 24.15,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.791,
+          "wall_s": 17.074,
+          "completion_tokens": 396,
+          "tok_s": 24.26,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "wall_s": 13.978,
+      "success": 6,
+      "errors": 0,
+      "aggregate_tok_s": 169.98,
+      "median_ttft_s": 0.55,
+      "median_tok_s": 29.44,
+      "streams": [
+        {
+          "ttft_s": 0.549,
+          "wall_s": 13.977,
+          "completion_tokens": 396,
+          "tok_s": 29.42,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.558,
+          "wall_s": 13.97,
+          "completion_tokens": 396,
+          "tok_s": 29.45,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.549,
+          "wall_s": 13.953,
+          "completion_tokens": 396,
+          "tok_s": 29.47,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.55,
+          "wall_s": 13.974,
+          "completion_tokens": 396,
+          "tok_s": 29.43,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.558,
+          "wall_s": 13.949,
+          "completion_tokens": 396,
+          "tok_s": 29.5,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        },
+        {
+          "ttft_s": 0.549,
+          "wall_s": 13.968,
+          "completion_tokens": 396,
+          "tok_s": 29.43,
+          "finish_reason": "length",
+          "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a has",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "median_aggregate_tok_s": 142.14,
+    "median_stream_tok_s": 24.7
+  }
+}

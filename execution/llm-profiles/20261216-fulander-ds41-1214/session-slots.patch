@@ -1,0 +1,12 @@
+diff --git a/scripts/config.sh b/scripts/config.sh
+index fe4bf47..2349b6c 100755
+--- a/scripts/config.sh
++++ b/scripts/config.sh
+@@ -318,6 +318,7 @@ dsv41_engine_env() {
+     "TF_DSV41_FLOOR_GIB=$FLOOR_GIB"
+     "TF_DSV41_FLOOR_HARD_GIB=$FLOOR_HARD_GIB"
+   )
++  [[ -z "${SESSION_SLOTS:-}" ]] || _out+=("TF_DSV41_SESSION_SLOTS=$SESSION_SLOTS")
+   [[ -z "${SERVE_DIP_GIB:-${TF_DSV41_SERVE_DIP_GIB:-}}" ]] || _out+=("TF_DSV41_SERVE_DIP_GIB=${SERVE_DIP_GIB:-$TF_DSV41_SERVE_DIP_GIB}")
+   _out+=(
+     "TF_DSV41_STALL_EXIT_S=$STALL_EXIT_S"

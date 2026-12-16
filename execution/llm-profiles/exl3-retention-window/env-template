@@ -1,0 +1,32 @@
+# EXL3 retention window profile — gb10:~/glm53-exl3-kit263/.env
+# Base = B' config (2026-09-19 validated) + +1.9GiB BIOS headroom + retention 0/0.
+IMAGE=ghcr.io/miaai-lab/glm-5.3-flash-2x-dgx-sparks:exl3-instanttensor
+
+# Context / memory — 450k target; util 0.885 spends the BIOS +1.9GiB.
+# If boot OOMs (compile-phase host OOM cliff): drop GPU_MEM_UTIL to 0.84 and re-activate.
+MAX_MODEL_LEN=450000
+MAX_NUM_SEQS=4
+MAX_NUM_BATCHED_TOKENS=7168
+GPU_MEM_UTIL=0.885
+
+# v1.6 lesson: InstantTensor loader read-buffer budget fails below kit's 127GiB
+# assumption; we are 121.6GiB. Empty = vLLM auto standard loader.
+LOAD_FORMAT=
+
+# Perf switches validated 09-18/09-19 (all retained in B' final .env)
+GLM53_ADAPTIVE_K=ema
+GLM53_ADAPTIVE_K_SET=2,4,7
+GLM53_DENSE_FP8=dense,kda
+GLM53_EXL3_MOE_FAST=1
+GLM53_EXL3_FUSED_MOE=1
+GLM53_EXL3_FAT_KERNEL=1
+GLM53_MIXED_PREFILL_CHUNK=fair
+
+# THE VARIABLE UNDER TEST: sparse per-group retention (PR #83 lineage).
+# 0/0 = boundary-only caching + drafter blocks lowest eviction priority.
+# Fallback A (retention regression): set both to empty (dense) and re-activate.
+# Fallback B (no retention wanted at all): same as A.
+GLM53_APC_RETENTION_INTERVAL=0
+GLM53_APC_RETENTION_INTERVAL_SWA=0
+GLM53_APC_NO_STORE=1
+GLM53_KV_CAPACITY_LOG=1

@@ -1,0 +1,179 @@
+{
+  "phase": "decode-prose-c1",
+  "health_code": 200,
+  "health_body": "{\"object\": \"list\", \"data\": [{\"id\": \"GLM-5.3-Flash-EXL3\", \"object\": \"model\", \"owned_by\": \"tensorfold\", \"created\": 1790809897, \"root\": \"GLM-5.3-Flash-EXL3\", \"max_model_len\": 1048576, \"context_length\": 1048576}]}",
+  "runs": [
+    {
+      "http": 200,
+      "ttft_s": 0.22317326068878174,
+      "wall_s": 7.641222067177296,
+      "decode_s": 7.418048806488514,
+      "tok_s": 53.787729146645354,
+      "delivered_tok_s": 52.34764759922256,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides fast lookup, insertion, and deletion. The goal is to achieve **O(1) average-case** access to any element, regardless of how many items are stored.\n\nThe fundamental problem: given a key (like a string `\"username\"`), h",
+      "text": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides fast lookup, insertion, and deletion. The goal is to achieve **O(1) average-case** access to any element, regardless of how many items are stored.\n\nThe fundamental problem: given a key (like a string `\"username\"`), how do we find its value in memory without searching through every element?\n\n**The solution:** Use a mathematical function \u2014 the **hash function** \u2014 to convert the key directly into an array index. Instead of *searching* for data, we *compute* where it lives.\n\n---\n\n## 2. The Underlying Structure\n\nA hash map consists of two main components:\n\n### 2.1 The Bucket Array\n\nAn array of fixed size (e.g., 16 slots). Each slot is called a **bucket**. This array is where data actually lives.\n\n```\nIndex:   0     1     2     3     4     5     6     7\n       [   ] [   ] [   ] [   ] [   ] [   ] [   ] [   ]\n```\n\n### 2.2 The Hash Function\n\nA function that takes a key of any type (string, number, object) and returns an integer. This integer is then mapped to a valid array index.\n\nA common approach:\n\n```\nindex = hash(key) mod array_size\n```\n\n**Example:** Suppose our array has 8 slots and our hash function for the string `\"apple\"` produces the integer `4,392,817`.\n\n```\n4,392,817 mod 8 = 1\n```\n\nSo `(\"apple\", 5)` is stored at index 1.\n\n### 2.3 Properties of a Good Hash Function\n\n- **Deterministic:** The",
+      "text_len": 1496,
+      "usage": {
+        "prompt_tokens": 33,
+        "completion_tokens": 400,
+        "total_tokens": 433,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 0,
+        "draft_tokens": 0,
+        "accepted": 0,
+        "accept_ratio": null,
+        "accepted_per_step": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.2217961549758911,
+      "wall_s": 7.937592096626759,
+      "decode_s": 7.7157959416508675,
+      "tok_s": 51.712098533625834,
+      "delivered_tok_s": 50.39311608995229,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides fast lookup, insertion, and deletion. The goal is to achieve **O(1) average-case** access to any element, regardless of how many items are stored.\n\nThe fundamental problem: given a key (like a string `\"username\"`), h",
+      "text": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides fast lookup, insertion, and deletion. The goal is to achieve **O(1) average-case** access to any element, regardless of how many items are stored.\n\nThe fundamental problem: given a key (like a string `\"username\"`), how do we find its value in memory without searching through every element?\n\n**The solution:** Use a mathematical function \u2014 the **hash function** \u2014 to convert the key directly into an array index. Instead of *searching* for data, we *compute* where it lives.\n\n---\n\n## 2. The Underlying Structure\n\nA hash map consists of two main components:\n\n### 2.1 The Bucket Array\n\nAn array of fixed size (e.g., 16 slots). Each slot is called a **bucket**. This array is where data actually lives.\n\n```\nIndex:   0     1     2     3     4     5     6     7\n       [   ] [   ] [   ] [   ] [   ] [   ] [   ] [   ]\n```\n\n### 2.2 The Hash Function\n\nA function that takes a key of any type (string, number, object) and returns an integer. This integer is then mapped to a valid array index.\n\nA common approach:\n\n```\nindex = hash(key) mod array_size\n```\n\n**Example:** Suppose our array has 8 slots and our hash function for the string `\"apple\"` produces the integer `4,392,817`.\n\n```\n4,392,817 mod 8 = 1\n```\n\nSo `(\"apple\", 5)` is stored at index 1.\n\n### 2.3 Properties of a Good Hash Function\n\n- **Deterministic:** The",
+      "text_len": 1496,
+      "usage": {
+        "prompt_tokens": 33,
+        "completion_tokens": 400,
+        "total_tokens": 433,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 0,
+        "draft_tokens": 0,
+        "accepted": 0,
+        "accept_ratio": null,
+        "accepted_per_step": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "http": 200,
+      "ttft_s": 0.22721847146749496,
+      "wall_s": 7.995341666042805,
+      "decode_s": 7.76812319457531,
+      "tok_s": 51.36375801540229,
+      "delivered_tok_s": 50.02913155029371,
+      "completion_tokens": 400,
+      "prompt_tokens": 33,
+      "finish_reason": "length",
+      "nan": false,
+      "text_head": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides fast lookup, insertion, and deletion. The goal is to achieve **O(1) average-case** access to any element, regardless of how many items are stored.\n\nThe fundamental problem: given a key (like a string `\"username\"`), h",
+      "text": "# Hash Maps: A Complete Technical Explanation\n\n## 1. The Core Concept\n\nA hash map (also called a hash table or dictionary) is a data structure that stores key-value pairs and provides fast lookup, insertion, and deletion. The goal is to achieve **O(1) average-case** access to any element, regardless of how many items are stored.\n\nThe fundamental problem: given a key (like a string `\"username\"`), how do we find its value in memory without searching through every element?\n\n**The solution:** Use a mathematical function \u2014 the **hash function** \u2014 to convert the key directly into an array index. Instead of *searching* for data, we *compute* where it lives.\n\n---\n\n## 2. The Underlying Structure\n\nA hash map consists of two main components:\n\n### 2.1 The Bucket Array\n\nAn array of fixed size (e.g., 16 slots). Each slot is called a **bucket**. This array is where data actually lives.\n\n```\nIndex:   0     1     2     3     4     5     6     7\n       [   ] [   ] [   ] [   ] [   ] [   ] [   ] [   ]\n```\n\n### 2.2 The Hash Function\n\nA function that takes a key of any type (string, number, object) and returns an integer. This integer is then mapped to a valid array index.\n\nA common approach:\n\n```\nindex = hash(key) mod array_size\n```\n\n**Example:** Suppose our array has 8 slots and our hash function for the string `\"apple\"` produces the integer `4,392,817`.\n\n```\n4,392,817 mod 8 = 1\n```\n\nSo `(\"apple\", 5)` is stored at index 1.\n\n### 2.3 Properties of a Good Hash Function\n\n- **Deterministic:** The",
+      "text_len": 1496,
+      "usage": {
+        "prompt_tokens": 33,
+        "completion_tokens": 400,
+        "total_tokens": 433,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "spec": {
+        "drafts": 0,
+        "draft_tokens": 0,
+        "accepted": 0,
+        "accept_ratio": null,
+        "accepted_per_step": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "ts": 1790810547.7499263,
+  "prompt": "hashmap-prose",
+  "thinking": false,
+  "temperature": 0,
+  "tok_s_median": 51.712098533625834,
+  "tok_s_min": 51.36375801540229,
+  "tok_s_max": 53.787729146645354,
+  "ttft_median_s": 0.22317326068878174,
+  "completion_tokens_median": 400.0,
+  "accept_ratio_median": null,
+  "accepted_per_step_median": null,
+  "any_nan": false,
+  "coherence": {
+    "paris": {
+      "ok": true,
+      "text": "Paris",
+      "http": 200
+    },
+    "cmp": {
+      "ok": true,
+      "text": "Yes. 9.9 is greater than 9.11 because 9.90 > 9.11 when comparing the decimal places.",
+      "http": 200
+    },
+    "sky": {
+      "ok": true,
+      "text": "The sky-blue color of the morning sky stretched endlessly above the quiet hills.",
+      "http": 200
+    },
+    "nan": false
+  },
+  "coherent": true,
+  "health_code_after": 200,
+  "short_after": {
+    "http": 200,
+    "ttft_s": 0.22102823853492737,
+    "wall_s": 0.42943256348371506,
+    "decode_s": 0.2084043249487877,
+    "tok_s": 33.58855437246874,
+    "delivered_tok_s": 18.62923466981883,
+    "completion_tokens": 8,
+    "prompt_tokens": 33,
+    "finish_reason": "length",
+    "nan": false,
+    "text_head": "# Hash Maps: A Complete Technical Explanation",
+    "text": "# Hash Maps: A Complete Technical Explanation",
+    "text_len": 45,
+    "usage": {
+      "prompt_tokens": 33,
+      "completion_tokens": 8,
+      "total_tokens": 41,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  }
+}

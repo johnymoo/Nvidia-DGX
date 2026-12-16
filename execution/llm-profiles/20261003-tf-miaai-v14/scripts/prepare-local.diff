@@ -1,0 +1,24 @@
+--- prepare.sh.pre-local	2026-10-03 08:55:51.302359029 +0800
++++ prepare.sh	2026-10-03 08:56:00.340160259 +0800
+@@ -156,7 +156,7 @@
+ FROM ${BASE_IMAGE}
+ ARG TF_SPEC
+ ARG EXTRAS
+-RUN pip install --no-cache-dir --upgrade "${TF_SPEC}" && pip install --no-cache-dir ${EXTRAS} && tensorfold --version
++RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple --upgrade "${TF_SPEC}" && pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple ${EXTRAS} && tensorfold --version
+ COPY . /opt/tf-patches
+ RUN cd "$(python -c 'import os, tensorfold; print(os.path.dirname(os.path.dirname(tensorfold.__file__)))')" && \
+     for p in /opt/tf-patches/*.patch; do [ -e "$p" ] || continue; echo "applying $p"; patch -p0 --forward < "$p" || exit 1; done && \
+@@ -208,6 +208,12 @@
+ }
+ for id in "${models[@]}"; do
+   pin=$(model_revision "$id"); dir=$(model_cache_dir "$id")
++  # local adaptation 2026-10-03 (gb10): offline first -- a pinned snapshot already in the cache skips the Hub
++  # entirely; otherwise each prepare run burns ~2-3 min per repo on a connect timeout (no direct route here)
++  if [[ -n "$pin" && -f "$dir/snapshots/$pin/config.json" ]]; then
++    log "$id @ ${pin:0:8}: pinned snapshot already in the local cache, skipping the Hub"
++    continue
++  fi
+   log "Downloading $id${pin:+ @ ${pin:0:8}} into $HF_CACHE/hub (resumes if interrupted)"
+   if ! download "$id" "$pin"; then
+     # no network: a pinned snapshot already here is enough (serving reads the local cache only)
